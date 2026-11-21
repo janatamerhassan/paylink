@@ -6,9 +6,12 @@ a bill-payment and wallet backend.
 Java 21, Spring Boot, PostgreSQL, Docker, GitHub Actions
 
 ## Run it
-git clone <repo-url>
-cd paylink-backend
+```bash
+git clone https://github.com/janatamerhassan/paylink.git
+cd paylink
 docker compose up --build
+```
+Then open http://localhost:8080/actuator/health
 
 Then open http://localhost:8080/actuator/health
 
