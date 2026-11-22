@@ -276,17 +276,16 @@ This document expresses the refined functional requirements as user stories with
 **Acceptance criteria:**
 - The system sends SMS and push notifications for completed and failed payments.
 - The notification communicates the relevant payment outcome.
-- Push notifications are not retried if delivery fails.
+- Failed push notifications follow the same retry policy as SMS and email.
 
-### US-FR-23 — Retry failed SMS and email notifications
+### US-FR-23 — Retry failed notifications
 **Priority:** Should
 
-**User story:** As the system, I want to retry failed SMS or email notifications so that temporary delivery failures do not immediately result in an undelivered notification.
+**User story:** As the system, I want to retry failed SMS, email, and push notifications so that temporary delivery failures do not immediately result in an undelivered notification.
 
 **Acceptance criteria:**
-- A failed SMS or email notification is retried up to three times.
+- A failed SMS, email, or push notification is retried up to three times.
 - If delivery still fails after the retries, the notification is marked undelivered.
-- The retry rule applies to SMS and email, not push notifications.
 
 ### US-FR-24 — Configure fees and limits without redeployment
 **Priority:** Should
@@ -366,14 +365,16 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-2 — Performance
 **Original target:** 100 payments per second sustained for 1 minute against the mock billers.
 
-**Refined requirement:** PayLink must sustain a payment-request throughput of at least 100 requests per second for 60 consecutive seconds while using the project's mock billers.
+**Refined requirement:** PayLink must successfully complete at least 100 bill payments per second for 60 consecutive seconds while integrated with the project's mock billers.
 
 **Verification:**
-- Run a load test against the mock billers.
-- Maintain an offered load of 100 payment requests per second for 60 seconds.
-- Record the achieved throughput and test duration in the test report.
+- Run an end-to-end load test using the mock billers as controlled simulations of the external biller services.
+- Maintain a workload sufficient for PayLink to complete at least 100 successful payments per second for 60 consecutive seconds.
+- Count a payment only when PayLink has received a successful biller outcome and moved the payment to Completed.
+- Record the number of successful completed payments per second and the test duration in the test report.
+- Use mock billers so that external service response behavior is controlled and repeatable, and the test does not depend on real biller availability.
 
-**Clarification still needed:** The brief does not define whether the 100 payments per second means requests accepted by PayLink or payments fully completed by the billers. It also does not define response-time limits, allowed error rate, test hardware, or the number of concurrent clients. These must be agreed before the performance result can be judged consistently. Do not add a response-time target without deciding it.
+**Remaining test-design details:** The brief does not specify response-time limits, test hardware, or the number of concurrent clients. These should be documented in the performance test plan so results are reproducible. The throughput target itself is defined here as successful payments reaching Completed, not merely incoming requests.
 
 ### NFR-3 — Resilience
 **Original target:** A biller outage does not stop payments to other billers.
@@ -390,26 +391,27 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-4 — Modifiability
 **Original target:** Adding a biller touches only the Biller Integration module and configuration.
 
-**Refined requirement:** Adding support for a new biller must require changes only to the Biller Integration module and its configuration. Existing business modules and integrations must not require code changes.
+**Refined requirement:** Adding support for a new biller must require only a new biller integration adapter and the relevant configuration. Existing business modules, the Biller Catalog module, and existing biller integrations must not require code changes. Biller and service details—including names, supported services, required input fields, limits, and active status—must be managed as data/configuration through the existing functionality.
 
 **Verification:**
 - Add a new mock biller and its configuration.
 - Review the version-control diff.
 - Verify that changes are limited to the new biller integration and configuration; existing modules and integrations remain unchanged.
 
-**Clarification still needed:** Define whether adding a biller includes adding its services and required input fields through existing configuration or administration features. This matters because the functional requirements also allow administrators to manage billers and services. The intended design should allow that management without modifying unrelated module code.
+**Design interpretation:** Biller and service metadata is configuration/data managed through the existing administration functionality. A new provider protocol or API requires a new adapter in the Biller Integration module; it must not require code changes to the Biller Catalog or other existing business modules.
 
 ### NFR-5 — Auditability
-**Original target:** 100% of money movements have an audit record with who, when, and why.
+**Original target:** 100% of money movements have an audit record with who, when, and why. The refined project requirement extends this measurable target to administrative actions as well, consistent with FR-25.
 
-**Refined requirement:** Every money movement performed by PayLink must have a corresponding audit record. Each record must identify who or what initiated the movement, when it occurred, and why it occurred.
+**Refined requirement:** 100% of money movements and administrative actions performed in PayLink must have corresponding audit records. Each record must identify who or what initiated the action, when it occurred, and why it occurred.
 
 **Verification:**
 - Exercise every supported money-movement path, including wallet top-up, payment hold, hold release, completed payment, and agent commission.
-- Compare the resulting money movements with the audit records.
-- Verify that 100% of money movements have an audit record containing the actor, timestamp, and reason or operation reference.
+- Exercise administrative actions, including adding/editing/disabling billers, changing fees or limits, and blocking/unblocking accounts.
+- Compare the performed actions with the audit records.
+- Verify that 100% of money movements and administrative actions have an audit record containing the actor, timestamp, and reason or operation reference.
 
-**Clarification still needed:** Define whether automated system actions identify the system/service as the actor, and whether the reason is represented by a reason field, operation type, or linked reference. Also confirm whether the 100% target should explicitly cover administrative actions as well as money movements.
+**Implementation detail to define:** Automated actions should identify the responsible system/service as the actor. The reason may be recorded as an action type, reason field, or linked operation reference, provided it is traceable. Administrative actions are included in the 100% target.
 
 ### NFR-6 — Testability
 **Original target:** At least 70% line coverage on domain logic, measured in CI.
@@ -427,15 +429,15 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 
 1. **Audit log scope — FR-25 versus NFR-5:** FR-25 requires every money movement and administrative action to be written to an audit log. NFR-5 sets a measurable 100% target only for money movements. These are not necessarily contradictory, but the measurable NFR does not explicitly cover administrative actions. Decide whether administrative actions must also have 100% audit coverage and the same who/when/why fields.
 
-2. **Notification retry scope — brief versus agreed refinement:** The brief's Notifications module description says SMS, email, and push messages with retry, while FR-23 says failed notifications are retried three times without naming channels. The agreed refinement limits retries to SMS and email and excludes push notifications. The requirements should explicitly record this as a deliberate clarification of the brief, not leave the generic module wording unchanged. Also, the brief mentions email in the notification module, but the functional notification requirement for payment outcomes names SMS and push; specify which events generate email notifications, if any.
+2. **Notification retry scope:** The Notifications module description and the refined FR-23 now apply retries to SMS, email, and push notifications. Payment outcome notifications are explicitly required through SMS and push; the events that should generate email notifications remain to be specified if email is included in the implementation.
 
-3. **Biller addition — FR-6 versus NFR-4:** FR-6 allows administrators to add, edit, and disable billers and services, while NFR-4 says adding a biller must touch only the Biller Integration module and configuration. These can coexist if biller and service administration is data/configuration-driven and does not require code changes to the Biller Catalog or other existing modules. Make that architectural interpretation explicit.
+3. **Biller addition — FR-6 and NFR-4:** These requirements are compatible when biller/service metadata is stored as data and managed through existing administration functionality. A new provider protocol requires a new adapter and configuration, but no changes to existing business modules or integrations.
 
-4. **Performance measurement — NFR-2 and biller timeouts:** The brief sets a 100-payments-per-second throughput target and separately defines biller timeout behavior. It does not say whether throughput counts incoming requests, accepted requests, or completed biller transactions. This is not a direct contradiction, but the measurement definition is necessary, especially when a mock biller is slow or unavailable.
+4. **Performance measurement — NFR-2 and mock billers:** The target is measured as successful payments reaching Completed, not requests merely received. Mock billers simulate external providers with controlled response behavior, making the end-to-end throughput test repeatable and independent of real provider availability. Their response behavior still affects the measured completion rate.
 
-5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** The ledger records financial movements and is the source from which wallet balances are derived. The audit log records traceability information about money movements and administrative actions. They serve different purposes. The design should link them, but should not treat the ledger alone as automatically satisfying the audit-log requirement unless it contains the required actor, timestamp, and reason information.
+5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** The ledger records financial movements and is the source from which wallet balances are derived. The audit log records who/what performed an action, when, and why; it also covers non-financial administrative actions. Keep both records and link related entries by an operation/reference ID. The ledger alone does not satisfy auditability unless it also captures the required traceability fields and administrative actions.
 
-6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** FR-10 handles repeated requests with the same idempotency key; NFR-1 also requires zero double charges and zero negative balances under duplicate and concurrent tests. The brief's hard cases define the duplicate-key retry and two simultaneous payments from one wallet. Clarify whether NFR-1 is limited to those cases or also includes semantically duplicate payments submitted with different keys.
+6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** Retries of the same logical payment must reuse the same idempotency key; the system returns the original result and does not create another payment. A genuinely new payment uses a new key. Requests with identical payment details but different keys are treated as separate operations; detecting semantically duplicate payments across different keys is outside the current requirement.
 
 ## Related requirements that are not NFRs
 
