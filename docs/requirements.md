@@ -623,10 +623,6 @@ This document expresses the refined functional requirements as user stories with
   - **Given** a payment reaches a completed or failed outcome
   - **When** the system processes the payment outcome notification
   - **Then** The notification communicates the relevant payment outcome.
-- **Scenario 3**
-  - **Given** a payment reaches a completed or failed outcome
-  - **When** the system processes the payment outcome notification
-  - **Then** Failed push notifications follow the same retry policy as SMS and email.
 
 ### US-FR-23 — Retry failed notifications
 **Priority:** Should
