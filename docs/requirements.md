@@ -343,3 +343,109 @@ This document expresses the refined functional requirements as user stories with
 - NetCo is optional and is not part of the minimum required biller integrations.
 - The agent cash top-up authorization and transfer flow is an explicit refinement supplied by the user; the assignment brief does not fully detail that workflow.
 - The ledger fields describe a suitable design for recording movements and deriving balances; they are not presented as a verbatim list of mandatory fields from the assignment brief.
+
+
+---
+
+## Non-functional requirements
+
+The six NFRs below are taken from Section 3.3 of the assignment brief. The brief requires at least six measurable NFRs and expects tests or reports to demonstrate their targets. The refined wording makes the verification method clearer without inventing additional numeric targets.
+
+### NFR-1 — Correctness
+**Original target:** Zero double charges and zero negative balances in the concurrency and duplicate tests.
+
+**Refined requirement:** During the automated duplicate-request and concurrent-payment tests, PayLink must not charge the same payment more than once and must never allow a wallet's available balance to become negative.
+
+**Verification:**
+- Submit the same payment request more than once with the same idempotency key; verify that only one payment and one corresponding wallet charge are recorded.
+- Submit two payments concurrently from a wallet whose available balance can cover only one; verify that one payment succeeds, the other is rejected, and the available balance never becomes negative.
+- The tests must pass with zero violations.
+
+**Clarification still needed:** The brief's duplicate case is based on repeated requests. Confirm whether the correctness target also covers duplicate business payments submitted with different idempotency keys. The brief does not specify that case.
+
+### NFR-2 — Performance
+**Original target:** 100 payments per second sustained for 1 minute against the mock billers.
+
+**Refined requirement:** PayLink must sustain a payment-request throughput of at least 100 requests per second for 60 consecutive seconds while using the project's mock billers.
+
+**Verification:**
+- Run a load test against the mock billers.
+- Maintain an offered load of 100 payment requests per second for 60 seconds.
+- Record the achieved throughput and test duration in the test report.
+
+**Clarification still needed:** The brief does not define whether the 100 payments per second means requests accepted by PayLink or payments fully completed by the billers. It also does not define response-time limits, allowed error rate, test hardware, or the number of concurrent clients. These must be agreed before the performance result can be judged consistently. Do not add a response-time target without deciding it.
+
+### NFR-3 — Resilience
+**Original target:** A biller outage does not stop payments to other billers.
+
+**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations.
+
+**Verification:**
+- Simulate an outage of one mock biller.
+- While that biller is unavailable, submit payment requests to at least one other healthy mock biller.
+- Verify that requests to the healthy biller continue through the normal payment flow and are not rejected solely because the other biller is unavailable.
+
+**Clarification still needed:** The brief does not specify a recovery-time target, how quickly the outage must be detected, or whether requests to the unavailable biller should fail immediately or wait for the normal timeout. Those behaviors should be defined separately if required.
+
+### NFR-4 — Modifiability
+**Original target:** Adding a biller touches only the Biller Integration module and configuration.
+
+**Refined requirement:** Adding support for a new biller must require changes only to the Biller Integration module and its configuration. Existing business modules and integrations must not require code changes.
+
+**Verification:**
+- Add a new mock biller and its configuration.
+- Review the version-control diff.
+- Verify that changes are limited to the new biller integration and configuration; existing modules and integrations remain unchanged.
+
+**Clarification still needed:** Define whether adding a biller includes adding its services and required input fields through existing configuration or administration features. This matters because the functional requirements also allow administrators to manage billers and services. The intended design should allow that management without modifying unrelated module code.
+
+### NFR-5 — Auditability
+**Original target:** 100% of money movements have an audit record with who, when, and why.
+
+**Refined requirement:** Every money movement performed by PayLink must have a corresponding audit record. Each record must identify who or what initiated the movement, when it occurred, and why it occurred.
+
+**Verification:**
+- Exercise every supported money-movement path, including wallet top-up, payment hold, hold release, completed payment, and agent commission.
+- Compare the resulting money movements with the audit records.
+- Verify that 100% of money movements have an audit record containing the actor, timestamp, and reason or operation reference.
+
+**Clarification still needed:** Define whether automated system actions identify the system/service as the actor, and whether the reason is represented by a reason field, operation type, or linked reference. Also confirm whether the 100% target should explicitly cover administrative actions as well as money movements.
+
+### NFR-6 — Testability
+**Original target:** At least 70% line coverage on domain logic, measured in CI.
+
+**Refined requirement:** The automated test suite must achieve at least 70% line coverage for the domain-logic code, and the coverage result must be generated and reported by the CI pipeline.
+
+**Verification:**
+- Run the automated tests in CI.
+- Generate a line-coverage report for the defined domain-logic scope.
+- Verify that the reported line coverage is at least 70%.
+
+**Clarification still needed:** Define which packages or modules count as domain logic and which files, if any, are excluded from the coverage denominator. Also specify the coverage tool and whether the CI pipeline should fail when coverage falls below 70%.
+
+## NFR-related inconsistencies and conflicts to resolve
+
+1. **Audit log scope — FR-25 versus NFR-5:** FR-25 requires every money movement and administrative action to be written to an audit log. NFR-5 sets a measurable 100% target only for money movements. These are not necessarily contradictory, but the measurable NFR does not explicitly cover administrative actions. Decide whether administrative actions must also have 100% audit coverage and the same who/when/why fields.
+
+2. **Notification retry scope — brief versus agreed refinement:** The brief's Notifications module description says SMS, email, and push messages with retry, while FR-23 says failed notifications are retried three times without naming channels. The agreed refinement limits retries to SMS and email and excludes push notifications. The requirements should explicitly record this as a deliberate clarification of the brief, not leave the generic module wording unchanged. Also, the brief mentions email in the notification module, but the functional notification requirement for payment outcomes names SMS and push; specify which events generate email notifications, if any.
+
+3. **Biller addition — FR-6 versus NFR-4:** FR-6 allows administrators to add, edit, and disable billers and services, while NFR-4 says adding a biller must touch only the Biller Integration module and configuration. These can coexist if biller and service administration is data/configuration-driven and does not require code changes to the Biller Catalog or other existing modules. Make that architectural interpretation explicit.
+
+4. **Performance measurement — NFR-2 and biller timeouts:** The brief sets a 100-payments-per-second throughput target and separately defines biller timeout behavior. It does not say whether throughput counts incoming requests, accepted requests, or completed biller transactions. This is not a direct contradiction, but the measurement definition is necessary, especially when a mock biller is slow or unavailable.
+
+5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** The ledger records financial movements and is the source from which wallet balances are derived. The audit log records traceability information about money movements and administrative actions. They serve different purposes. The design should link them, but should not treat the ledger alone as automatically satisfying the audit-log requirement unless it contains the required actor, timestamp, and reason information.
+
+6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** FR-10 handles repeated requests with the same idempotency key; NFR-1 also requires zero double charges and zero negative balances under duplicate and concurrent tests. The brief's hard cases define the duplicate-key retry and two simultaneous payments from one wallet. Clarify whether NFR-1 is limited to those cases or also includes semantically duplicate payments submitted with different keys.
+
+## Related requirements that are not NFRs
+
+The following items appear in the brief but belong under technical, architectural, or delivery requirements rather than the six NFRs in Section 3.3:
+
+- A relational database with at least 10 tables and schema migrations stored in the repository.
+- At least 20 documented REST endpoints and one asynchronous flow.
+- At least five design patterns used for justified reasons.
+- A layered or hexagonal modular monolith in Phase 1, followed by an event-driven or service-based evolution of Notifications and Reconciliation.
+- Dockerfiles and a Docker Compose setup for the application, database, and mock billers.
+- A GitHub Actions pipeline that builds, lints, tests, reports coverage, builds images, and deploys locally.
+
+These are explicit technical and architecture constraints. They should be documented, but should not be counted as additional NFRs in place of the six expected quality requirements.
