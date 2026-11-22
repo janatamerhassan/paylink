@@ -146,3 +146,95 @@ The agreed lifecycle behavior is:
 - Unknown payments must not be refunded automatically while the biller's outcome remains uncertain.
 
 **FR-27 is removed.** The requirements set therefore contains FR-1 through FR-26 and FR-28; there is no FR-27.
+
+---
+
+## Subsequent PayLink refinements — previously unlogged prompts
+
+The following entries record the later requirement-refinement discussion that had not yet been added to this log. Where the exact original wording was not available in the current conversation, the prompt is recorded as a summary rather than presented as a verbatim quote.
+
+### 8. Biller configuration and extensibility
+
+**User prompt (summary)**
+
+Clarify how adding billers should work under the modifiability requirement, and choose between a configuration-driven design and one that requires changes to the Biller Catalog.
+
+**Assistant answer (summary)**
+
+The user selected **Design B**:
+- Biller and service metadata is stored as data/configuration and managed through the existing administration functionality.
+- Adding a biller must not require code changes to the Biller Catalog or other business modules.
+- If a provider uses a protocol/API that is not already supported, a new adapter may be implemented within the Biller Integration module, together with its configuration.
+- Existing adapters remain unchanged.
+
+### 9. Performance target measurement
+
+**User prompt (summary)**
+
+Clarify what counts toward the NFR-2 target of 100 payments per second for one minute, and how mock billers should be used in the performance test.
+
+**Assistant answer (summary)**
+
+The agreed target is **100 successfully completed payments per second for 60 consecutive seconds**. A payment counts only after the biller confirms success and PayLink moves it to `Completed`. Mock billers simulate external providers under controlled, repeatable conditions so the test does not depend on real biller availability.
+
+### 10. Ledger and audit-log separation
+
+**User prompt (summary)**
+
+Clarify whether the ledger and audit log should be separate entities and what each should record.
+
+**Assistant answer (summary)**
+
+Keep them as separate entities with different responsibilities:
+- The ledger records financial movements and remains the source of truth for wallet-balance calculations.
+- The audit log records the actor, action, timestamp, and reason or related operation reference. It covers money movements and administrative actions.
+- Related records should be linked by an operation/reference ID where appropriate. The audit log does not replace the ledger, and the ledger does not replace the audit log.
+
+### 11. Idempotency and matching payment details
+
+**User prompt (summary)**
+
+Clarify whether matching payment details should be treated as the same payment, even when the idempotency keys differ.
+
+**Assistant answer (summary)**
+
+The idempotency key identifies a retry of the same logical request:
+- A retry of the same logical payment reuses the same key and returns the original result.
+- A new payment uses a new key, even if its details match a previous payment.
+- Matching details with different keys are not automatically treated as duplicates. Semantic duplicate detection is a separate feature and is not required by the brief.
+
+### 12. Check consistency with the assignment brief
+
+**User prompt**
+
+> "so now the requirement is consistent with the behavior specified in the doc."
+
+**Assistant answer (summary)**
+
+The requirements were checked against the assignment brief. The core payment lifecycle and the agreed refinements were consistent, but several details still needed to be made explicit: customer-facing processing information for Unknown payments, a clear failure reason in SMS, notification-provider outages not affecting payment completion, duplicate callback logging, the specified settlement discrepancy case, and an unambiguous definition of the velocity-rule count. The assistant also identified the Given/When/Then acceptance-criteria format as a required formatting change.
+
+### 13. Convert acceptance criteria and remove the push-retry extension
+
+**User prompt**
+
+> "write the acceptance criteria in the Given/When/Then format, remove any assumption or extension on push notification requirement, remove fr-27 yes"
+
+**Assistant answer (summary)**
+
+Updated `docs/requirements.md`:
+- Reformatted the acceptance criteria as Given/When/Then scenarios.
+- Kept SMS and push notifications for completed and failed payment outcomes.
+- Removed the push-notification retry requirement because the brief specifies retries for SMS and email, not push.
+- Limited the three-retry rule to SMS and email.
+- Kept FR-27 absent from the requirements and removed the obsolete FR-27 note.
+- Preserved the other agreed requirements and priorities.
+
+### 14. Update this prompt log
+
+**User prompt**
+
+> "update the prompt-log with all the unlogged prompts in this chat"
+
+**Assistant action**
+
+Add the unlogged refinement prompts and their corresponding decision summaries to this file. The earlier push-notification decision remains no push retries; the latest requirements update restores that behavior in line with the brief.
