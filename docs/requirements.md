@@ -58,11 +58,13 @@ This document expresses the refined functional requirements as user stories with
 
 **Acceptance criteria:**
 - Every wallet balance movement creates a ledger entry.
+- The ledger and audit log are separate entities with separate responsibilities; one does not replace the other.
 - Wallet balances are calculated from ledger entries and are never overwritten directly.
 - Ledger entries identify the affected wallet, the related operation or reference, the entry type, the exact decimal amount, the affected balance category (available or held), and the creation time.
 - The ledger supports movements between available and held balances.
 - Monetary values use exact decimal representation; floating-point values are not used for money calculations.
 - Ledger records cover wallet top-ups, payment holds, hold releases, completed payments, and agent commission movements.
+- Ledger entries contain financial-movement information, including the affected wallet, operation reference, entry type, amount, balance category, and timestamp; they are not required to duplicate all audit details.
 - A payment hold reserves the bill amount plus the service fee by decreasing available balance and increasing held balance.
 - When a payment completes, the held amount is consumed; available balance is not decreased a second time.
 - When a payment fails, the held amount is released back to available balance.
@@ -303,10 +305,11 @@ This document expresses the refined functional requirements as user stories with
 **User story:** As the system, I want to audit every money movement and administrative action so that important operations can be traced.
 
 **Acceptance criteria:**
-- Every wallet money movement is recorded.
-- Every administrative action is recorded.
-- Audit records contain enough information to identify the action and trace when it occurred.
-- Audit records do not replace the wallet ledger; wallet balances continue to be derived from ledger entries.
+- Every wallet money movement is recorded in the ledger and has a corresponding audit record.
+- Every administrative action has an audit record, even when it does not change a wallet balance.
+- The audit log is a separate entity from the ledger and records the actor, action, timestamp, and reason or related operation reference.
+- Related ledger and audit records are linked using an operation/reference identifier where applicable.
+- The ledger remains the source for wallet-balance calculations; the audit log does not replace it.
 
 ### US-FR-26 — Reconcile payments using settlement data
 **Priority:** Should
@@ -391,12 +394,13 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-4 — Modifiability
 **Original target:** Adding a biller touches only the Biller Integration module and configuration.
 
-**Refined requirement:** Adding support for a new biller must require only a new biller integration adapter and the relevant configuration. Existing business modules, the Biller Catalog module, and existing biller integrations must not require code changes. Biller and service details—including names, supported services, required input fields, limits, and active status—must be managed as data/configuration through the existing functionality.
+**Refined requirement (Design B):** Biller and service information is stored as data/configuration and managed through the existing administration functionality. Adding a biller must not require code changes to the Biller Catalog or other business modules. If the biller uses an integration protocol/API not already supported, only a new adapter within the Biller Integration module and its configuration may require code changes. Existing adapters remain unchanged.
 
 **Verification:**
-- Add a new mock biller and its configuration.
-- Review the version-control diff.
-- Verify that changes are limited to the new biller integration and configuration; existing modules and integrations remain unchanged.
+- Add a new mock biller through the existing biller-management functionality by supplying its metadata and configuration.
+- Verify that its name, services, required input fields, limits, and active status can be maintained as data/configuration without changing the Biller Catalog or other business-module code.
+- If the new biller uses a new protocol/API, implement a new adapter within the Biller Integration module.
+- Review the version-control diff and verify that existing business modules and existing biller adapters remain unchanged.
 
 **Design interpretation:** Biller and service metadata is configuration/data managed through the existing administration functionality. A new provider protocol or API requires a new adapter in the Biller Integration module; it must not require code changes to the Biller Catalog or other existing business modules.
 
@@ -437,7 +441,7 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 
 5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** The ledger records financial movements and is the source from which wallet balances are derived. The audit log records who/what performed an action, when, and why; it also covers non-financial administrative actions. Keep both records and link related entries by an operation/reference ID. The ledger alone does not satisfy auditability unless it also captures the required traceability fields and administrative actions.
 
-6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** Retries of the same logical payment must reuse the same idempotency key; the system returns the original result and does not create another payment. A genuinely new payment uses a new key. Requests with identical payment details but different keys are treated as separate operations; detecting semantically duplicate payments across different keys is outside the current requirement.
+6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** A retry of the same logical payment must reuse its original idempotency key. The key—not a comparison of payment details—is how the system recognizes a retry. A genuinely new payment uses a new key, even if its details happen to match an earlier payment. Requests with matching details but different keys are not automatically identified as duplicates under the current requirement; semantic duplicate detection would be a separate feature and is not required by the brief.
 
 ## Related requirements that are not NFRs
 
