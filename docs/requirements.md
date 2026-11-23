@@ -2,6 +2,19 @@
 
 This document expresses the refined functional requirements as user stories with acceptance criteria.
 
+## Stakeholders
+
+| Stakeholder | Role | What they need | Related modules |
+|---|---|---|---|
+| Customer | Pays bills from a wallet | Correct charges, clear results, fast payment | Wallet, Payment, Notifications |
+| Agent | Performs payments at a shop terminal | Commission, easy top-ups | Wallet, Fees, Payments |
+| Biller (ElectroCo, AquaCo, TopUpNet, etc.) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payments |
+| Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees |
+| Support Employee | Resolves problems | Search payments, block accounts | Payment, Fraud |
+| Regulator and auditor | Provides oversight | Full audit trail of money movement | Audit, Ledger |
+
+
+
 ## Accounts and Wallet
 
 ### US-FR-1 — Register and activate a customer account
