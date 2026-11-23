@@ -779,14 +779,16 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-3 — Resilience
 **Original target:** A biller outage does not stop payments to other billers.
 
-**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations.
+**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations. Requests sent to the unavailable live biller follow the payment lifecycle in Section 2.5 and BR-9: the request remains in `SentToBiller` until the configured 10-second live-biller timeout; if no response is received, it moves to `Unknown`. The funds remain held while the outcome is uncertain. The system re-queries an `Unknown` payment after 1, 5, and 15 minutes (up to three attempts), then leaves it for reconciliation. A later confirmed success moves it to `Completed`; a confirmed refusal or reconciliation finding that the payment was not made moves it to `Failed`, after which the held funds are released.
 
 **Verification:**
-- Simulate an outage of one mock biller.
-- While that biller is unavailable, submit payment requests to at least one other healthy mock biller.
-- Verify that requests to the healthy biller continue through the normal payment flow and are not rejected solely because the other biller is unavailable.
+- Simulate an outage of one mock biller and submit payment requests to that biller.
+- Verify that each unanswered live-biller request follows the specified timeout and lifecycle behavior: it becomes `Unknown` after 10 seconds, and its funds remain held.
+- Verify that the system performs up to three re-query attempts after 1, 5, and 15 minutes, then leaves unresolved outcomes for reconciliation.
+- While the first biller is unavailable, submit payment requests to at least one other healthy mock biller.
+- Verify that requests to the healthy biller continue through the normal payment flow and are not blocked by the unavailable biller.
 
-**Clarification still needed:** The brief does not specify a recovery-time target, how quickly the outage must be detected, or whether requests to the unavailable biller should fail immediately or wait for the normal timeout. Those behaviors should be defined separately if required.
+**Remaining implementation detail:** The brief does not define a separate recovery-time objective for restoring an unavailable biller. No additional recovery-time target is introduced here.
 
 ### NFR-4 — Modifiability
 **Original target:** Adding a biller touches only the Biller Integration module and configuration.
@@ -817,28 +819,38 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-6 — Testability
 **Original target:** At least 70% line coverage on domain logic, measured in CI.
 
-**Refined requirement:** The automated test suite must achieve at least 70% line coverage for the domain-logic code, and the coverage result must be generated and reported by the CI pipeline.
+**Refined requirement:** The automated test suite must achieve at least 70% line coverage for the domain-logic code. The CI pipeline must run the tests and generate a JaCoCo line-coverage report so that the coverage result is reported as part of the pipeline.
 
 **Verification:**
 - Run the automated tests in CI.
-- Generate a line-coverage report for the defined domain-logic scope.
-- Verify that the reported line coverage is at least 70%.
+- Use JaCoCo to measure line coverage for the domain-logic code.
+- Generate and publish the JaCoCo coverage report as a CI result.
+- Verify that the reported line coverage for domain logic is at least 70%.
 
-**Clarification still needed:** Define which packages or modules count as domain logic and which files, if any, are excluded from the coverage denominator. Also specify the coverage tool and whether the CI pipeline should fail when coverage falls below 70%.
+**Implementation notes:** JaCoCo is the selected coverage tool because it is suitable for Java and Maven projects and integrates with JUnit 5 and Spring Boot. It can be configured in the Maven `pom.xml` and used by the CI pipeline to generate the required report. The exact package/module scope counted as domain logic and any exclusions must be identified in the project configuration. Whether the CI build is configured to fail automatically when coverage falls below 70% is a pipeline-enforcement choice; the required coverage target and report remain 70% minimum.
 
-## NFR-related inconsistencies and conflicts to resolve
+## Resolved requirement clarifications
 
-1. **Audit log scope — FR-25 versus NFR-5:** FR-25 requires every money movement and administrative action to be written to an audit log. NFR-5 sets a measurable 100% target only for money movements. These are not necessarily contradictory, but the measurable NFR does not explicitly cover administrative actions. Decide whether administrative actions must also have 100% audit coverage and the same who/when/why fields.
+1. **Audit log scope — FR-25 and NFR-5:** Resolved. Audit records cover 100% of money movements and administrative actions, with actor, timestamp, and reason or related operation reference.
 
-2. **Notification retry scope:** The brief requires SMS and email notifications to be retried up to three times. Push notifications are required for completed and failed payment outcomes, but the brief does not specify a push-notification retry policy. No push retry behavior is added.
+2. **Notification retry scope:** Resolved. Failed SMS and email notifications are retried up to three times and then marked undelivered. Push notifications are required for completed and failed payment outcomes, but no push retry policy is specified or added.
 
-3. **Biller addition — FR-6 and NFR-4:** These requirements are compatible when biller/service metadata is stored as data and managed through existing administration functionality. A new provider protocol requires a new adapter and configuration, but no changes to existing business modules or integrations.
+3. **Biller addition — FR-6 and NFR-4:** Resolved using Design B. Biller/service metadata is configuration data managed through the existing administration functionality. A new provider protocol may require a new adapter in Biller Integration, without changes to existing business modules or adapters.
 
-4. **Performance measurement — NFR-2 and mock billers:** The target is measured as successful payments reaching Completed, not requests merely received. Mock billers simulate external providers with controlled response behavior, making the end-to-end throughput test repeatable and independent of real provider availability. Their response behavior still affects the measured completion rate.
+4. **Performance measurement — NFR-2 and mock billers:** Resolved. The target is 100 successful payments reaching `Completed` per second for 60 consecutive seconds. Mock billers provide controlled, repeatable simulations of external providers.
 
-5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** The ledger records financial movements and is the source from which wallet balances are derived. The audit log records who/what performed an action, when, and why; it also covers non-financial administrative actions. Keep both records and link related entries by an operation/reference ID. The ledger alone does not satisfy auditability unless it also captures the required traceability fields and administrative actions.
+5. **Ledger versus audit log — FR-5, FR-25, and NFR-5:** Resolved. The ledger records financial movements and is the source for wallet-balance calculations. The separate audit log records who/what performed an action, when, and why, including non-financial administrative actions. Related records are linked by an operation/reference ID where applicable.
 
-6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** A retry of the same logical payment must reuse its original idempotency key. The key—not a comparison of payment details—is how the system recognizes a retry. A genuinely new payment uses a new key, even if its details happen to match an earlier payment. Requests with matching details but different keys are not automatically identified as duplicates under the current requirement; semantic duplicate detection would be a separate feature and is not required by the brief.
+6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** Resolved. A retry of the same logical payment reuses its original idempotency key. A new payment uses a new key, even if its details match an earlier payment. Matching details with different keys are not automatically treated as duplicates; semantic duplicate detection is outside the current scope.
+
+
+## Remaining implementation decisions
+
+The following are implementation details to settle during project setup. They do not represent unresolved contradictions in the requirements:
+
+1. **NFR-6 domain-logic coverage scope:** Identify the packages/modules that count as domain logic and configure any exclusions explicitly in JaCoCo. The required target is at least 70% line coverage, reported by the CI pipeline.
+2. **NFR-6 CI enforcement:** Decide whether the CI pipeline should fail the build automatically when JaCoCo reports less than 70% line coverage. The coverage target itself is already defined.
+3. **NFR-3 recovery-time objective:** The payment behavior during an outage is defined by the payment lifecycle and timeout/re-query rules above. The brief does not specify a separate recovery-time objective for restoring a biller; none is assumed.
 
 ## Related requirements that are not NFRs
 
