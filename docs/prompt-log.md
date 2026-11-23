@@ -238,3 +238,160 @@ Updated `docs/requirements.md`:
 **Assistant action**
 
 Add the unlogged refinement prompts and their corresponding decision summaries to this file. The earlier push-notification decision remains no push retries; the latest requirements update restores that behavior in line with the brief.
+
+
+---
+
+## PayLink diagrams and final requirements discussions — previously unlogged prompts
+
+The following prompts and answers were not present in the earlier sections of this log. Prompts are quoted where their wording is available; otherwise, they are summarized.
+
+### 15. FR-15 should be a system-oriented user story
+
+**User prompts**
+
+> "FR-15: it says the system should support different biller formats it doesnt relate to the customer as a user story so modify it in requirements.md to match the pdf"
+
+> "the actor names i just changed, change it in the requirements.md"
+
+**Assistant answer (summary)**
+
+Changed the FR-15 user story to describe PayLink's responsibility rather than a customer's goal:
+
+> As the system, I want to integrate with multiple billers using their respective integration formats and protocols so that PayLink can process bill inquiries and payments across different bill-payment services.
+
+The acceptance criteria and priority were retained. The actor-name changes were applied without replacing the refined requirements or use cases with a different set taken directly from the PDF.
+
+### 16. Use-case actor names and notification provider
+
+**User prompts**
+
+> "only change the actor names to follow the pdf but the requirements and use cases remains from the refined not from the pdf"
+
+> "is it required or mentioned in the pdf?"
+
+**Assistant answer (summary)**
+
+Use the PDF's actor terminology where applicable while preserving the refined use cases and requirements. The Admin actor is named **Admin**, and the support role is named **Support Employee**. The Notification Provider was discussed as an external service, but it was not required as a separate actor by the brief. The notification functionality remains within PayLink; the Customer diagram includes **Receive Payment Notification**, connected to Customer.
+
+### 17. Remove the standalone reconciliation module
+
+**User prompts**
+
+> "remove the reconcilation module with its user stories including the operations user actor and its diagram"
+
+> "remove it as a seperate module but leave it as a step for unknow payments"
+
+**Assistant answer (summary)**
+
+Removed reconciliation as a standalone module and removed its separate user story and Operations User actor. Kept settlement-file reconciliation as an internal step in the handling of Unknown payments, after the three re-query attempts. If settlement data confirms success, the payment becomes Completed; if it confirms no payment, it becomes Failed and held funds are released. If the outcome remains unconfirmed, funds stay held. The NFR-3 and architecture wording was adjusted to avoid describing a separate reconciliation module.
+
+### 18. Whether every actor needs a user story
+
+**User prompts**
+
+> "user stories are written for each user of the system right?"
+
+> "but actors can be external systems or human users"
+
+> "so thats why it should have user stories"
+
+> "what are user stories usually written for, all actors or only certain actors"
+
+**Assistant answer (summary)**
+
+An actor in a use-case diagram can be a human or an external system. User stories are generally written for users or stakeholders with goals involving the system; not every actor must automatically have a separate story. An external system can have a story if it has a meaningful goal, but integration interactions are often captured as system requirements or system-oriented stories. The project brief does not require a separate user story for every diagram actor.
+
+### 19. External Biller user stories and use-case diagram
+
+**User prompts**
+
+> "from the pdf, do i need to write external biller user story?"
+
+> "no user stories for external biller but have it as a use case diagram right"
+
+**Assistant answer (summary)**
+
+The PDF does not explicitly require a separate External Biller user story. Keep External Biller as an actor in the relevant use-case diagram because it interacts with PayLink. Represent its bill inquiry, payment request, payment result, and asynchronous callback interactions in the diagram. The corresponding PayLink responsibilities remain covered by system-oriented user stories.
+
+### 20. Renumber the last requirement
+
+**User prompt**
+
+> "change the last requirement numbering to be 26"
+
+**Assistant action**
+
+Changed the final requirement's story identifier in `docs/requirements.md` from **US-FR-28** to **US-FR-26**, leaving its title, user story, acceptance criteria, and priority unchanged.
+
+### 21. Check whether FR-26 is represented in the Admin diagram
+
+**User prompt**
+
+> "is FR-26 complete in the diagram or is there missing use cases"
+
+**Assistant answer (summary)**
+
+The Admin diagram needs the use case **View Daily Payment and Revenue Totals**. One use case is sufficient; the report's required contents can be specified in its description or a note rather than split into four separate use cases. The required report contents are total payments, total service fees, total agent commissions, and total payment failures per biller. The repository's use-case diagram file was empty at the time, so the actual diagram could not be checked until the user supplied its code.
+
+### 22. Add the FR-26 report contents to the Admin diagram
+
+**User supplied diagram**
+
+The user provided the current PlantUML Admin diagram, containing Log In, Manage Billers and Services, Configure Fees and Limits, View Daily Payment and Revenue Totals, and Record Audit Logs, with audit logging included by the biller-management and fee/limit-configuration use cases.
+
+**User request**
+
+> "do that"
+
+This referred to making the report contents explicit in the diagram.
+
+**Assistant answer (summary)**
+
+Kept the existing use cases and relationships, and added a note beside **View Daily Payment and Revenue Totals** listing:
+- Total payments
+- Total service fees
+- Total agent commissions
+- Total payment failures per biller
+
+No additional use cases were needed.
+
+### 23. Download PlantUML diagrams
+
+**User prompt**
+
+> "how do i download diagrams on plantUML"
+
+**Assistant answer (summary)**
+
+Explained that a rendered diagram can be saved as an image and recommended SVG for documentation because it remains sharp when resized, with PNG as an alternative when required.
+
+### 24. Include diagrams in GitHub documentation
+
+**User prompt**
+
+> "if its for documantation on github what do i do"
+
+**Assistant answer (summary)**
+
+Recommended committing both the editable PlantUML source (`.puml`) and the rendered SVG image in the repository, then embedding the SVG in Markdown with a relative image path. Suggested keeping source files under `docs/design/` and rendered images under `docs/design/images/`.
+
+### 25. Safari opens the webpage save dialog instead of saving the diagram
+
+**User prompt (context)**
+
+The user shared a screenshot of Safari's Save dialog after right-clicking the rendered PlantUML diagram.
+
+**Assistant answer (summary)**
+
+Explained that Safari was opening **Save Webpage**, not **Save Image As**. Suggested canceling the dialog and right-clicking directly on the rendered diagram. If Safari still offers only webpage saving, ask for the exact PlantUML website/editor URL to provide the correct export steps.
+
+### 26. Update the prompt log again
+
+**User prompt**
+
+> "save all unlogged prompts with answers in this conversation and previous ones to pompt-log.md"
+
+**Assistant action**
+
+Append the previously unlogged PayLink prompts and concise assistant answer/decision summaries to this file, avoiding duplication of prompts already recorded in earlier sections.
