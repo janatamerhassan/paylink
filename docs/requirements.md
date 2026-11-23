@@ -6,12 +6,12 @@ This document expresses the refined functional requirements as user stories with
 
 | Stakeholder | Role | What they need | Related modules |
 |---|---|---|---|
-| Customer | Pays bills from a wallet | Correct charges, clear results, fast payment | Wallet, Payment, Notifications |
-| Agent | Performs payments at a shop terminal | Commission, easy top-ups | Wallet, Fees, Payments |
-| Biller (ElectroCo, AquaCo, TopUpNet, etc.) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payments |
-| Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees |
-| Support Employee | Resolves problems | Search payments, block accounts | Payment, Fraud |
-| Regulator and auditor | Provides oversight | Full audit trail of money movement | Audit, Ledger |
+| Customer | Pays bills from a wallet | Correct charges, clear results, fast payment | Accounts and Wallet, Biller Catalog, Payment Processing, Fees and Commissions, Notifications |
+| Agent | Performs payments at a shop terminal | Commission, easy top-ups | Accounts and Wallet, Payment Processing, Fees and Commissions |
+| Biller (ElectroCo, AquaCo, TopUpNet, etc.) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payment Processing |
+| Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees and Commissions, Fraud Checks (extra) |
+| support employee | Resolves problems | Search payments, block accounts | Payment Processing, Fraud Checks (extra) |
+| Regulator and auditor | Provides oversight | Full audit trail of money movement | Accounts and Wallet, Payment Processing |
 
 
 
@@ -20,7 +20,9 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-1 — Register and activate a customer account
 **Priority:** Must
 
-**User story:** As a prospective customer, I want to register using a phone number and password and verify my account through SMS or email so that I can activate and use PayLink.
+**Module(s):** Accounts and Wallet
+
+**User story:** As a customer, I want to register using a phone number and password and verify my account through SMS or email so that I can activate and use PayLink.
 
 **Acceptance criteria:**
 - **Scenario 1**
@@ -38,7 +40,7 @@ This document expresses the refined functional requirements as user stories with
 - **Scenario 4**
   - **Given** a prospective customer is registering
   - **When** the customer submits the registration form
-  - **Then** The account becomes active only after the user completes verification through either SMS or email.
+  - **Then** The account becomes active only after the customer completes verification through either SMS or email.
 - **Scenario 5**
   - **Given** a prospective customer is registering
   - **When** the customer submits the registration form
@@ -46,6 +48,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-2 — Upgrade to a verified account
 **Priority:** Should
+
+**Module(s):** Accounts and Wallet
 
 **User story:** As a customer, I want to complete the verified-account process so that my account receives the higher daily payment limit.
 
@@ -70,32 +74,36 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-3 — View wallet balance and transaction history
 **Priority:** Must
 
+**Module(s):** Accounts and Wallet
+
 **User story:** As a customer, I want to view my available balance, held balance, and transaction history so that I can track my wallet activity.
 
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer or agent is signed in
-  - **When** the user opens the wallet or transaction history
+  - **When** the customer or agent opens the wallet or transaction history
   - **Then** The wallet view displays available and held balances.
 - **Scenario 2**
   - **Given** a customer or agent is signed in
-  - **When** the user opens the wallet or transaction history
+  - **When** the customer or agent opens the wallet or transaction history
   - **Then** The transaction history displays the amount and type of each transaction.
 - **Scenario 3**
   - **Given** a customer or agent is signed in
-  - **When** the user opens the wallet or transaction history
+  - **When** the customer or agent opens the wallet or transaction history
   - **Then** A normal customer sees the bill amount, service fee, and total amount paid for a bill payment.
 - **Scenario 4**
   - **Given** a customer or agent is signed in
-  - **When** the user opens the wallet or transaction history
+  - **When** the customer or agent opens the wallet or transaction history
   - **Then** An agent sees commission information and other information relevant to the agent's activity.
 - **Scenario 5**
   - **Given** a customer or agent is signed in
-  - **When** the user opens the wallet or transaction history
+  - **When** the customer or agent opens the wallet or transaction history
   - **Then** The history displays information relevant to the role of the signed-in user.
 
 ### US-FR-4 — Add funds to a wallet
 **Priority:** Must
+
+**Module(s):** Accounts and Wallet
 
 **User story:** As a customer, I want to add funds to my wallet using a simulated card payment or an agent cash top-up so that I can pay bills through PayLink.
 
@@ -123,6 +131,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-5 — Record wallet movements in a ledger
 **Priority:** Must
+
+**Module(s):** Accounts and Wallet
 
 **User story:** As the system, I want to record every wallet balance movement in a ledger and derive balances from those entries so that wallet balances remain traceable and consistent.
 
@@ -181,28 +191,32 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-6 — Manage billers and services
 **Priority:** Must
 
-**User story:** As an Admin, I want to add, edit, and disable billers and their services so that PayLink can manage the bill-payment providers it supports.
+**Module(s):** Biller Catalog
+
+**User story:** As an admin, I want to add, edit, and disable billers and their services so that PayLink can manage the bill-payment providers it supports.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an Admin is authorized to manage billers
-  - **When** the Admin manages a biller or service
-  - **Then** An Admin can add a biller.
+  - **Given** an admin is authorized to manage billers
+  - **When** the admin manages a biller or service
+  - **Then** An admin can add a biller.
 - **Scenario 2**
-  - **Given** an Admin is authorized to manage billers
-  - **When** the Admin manages a biller or service
-  - **Then** An Admin can edit biller and service information.
+  - **Given** an admin is authorized to manage billers
+  - **When** the admin manages a biller or service
+  - **Then** An admin can edit biller and service information.
 - **Scenario 3**
-  - **Given** an Admin is authorized to manage billers
-  - **When** the Admin manages a biller or service
-  - **Then** An Admin can disable a biller or service.
+  - **Given** an admin is authorized to manage billers
+  - **When** the admin manages a biller or service
+  - **Then** An admin can disable a biller or service.
 - **Scenario 4**
-  - **Given** an Admin is authorized to manage billers
-  - **When** the Admin manages a biller or service
+  - **Given** an admin is authorized to manage billers
+  - **When** the admin manages a biller or service
   - **Then** Disabled billers or services are not offered for new customer payments.
 
 ### US-FR-7 — View available billers and required information
 **Priority:** Must
+
+**Module(s):** Biller Catalog
 
 **User story:** As a customer, I want to view available billers and the information required by each biller so that I can provide the correct details for a bill inquiry or payment.
 
@@ -222,6 +236,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-8 — Inquire about a bill and review its cost
 **Priority:** Must
+
+**Module(s):** Payment Processing, Biller Integration, Fees and Commissions
 
 **User story:** As a customer, I want to inquire about a bill and see its amount, service fee, and total cost before paying so that I can decide whether to proceed.
 
@@ -245,6 +261,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-9 — Pay a bill using the wallet
 **Priority:** Must
+
+**Module(s):** Accounts and Wallet, Payment Processing, Biller Integration
 
 **User story:** As a customer, I want to pay an inquired bill from my PayLink wallet so that the bill can be submitted to the selected biller.
 
@@ -273,6 +291,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-10 — Prevent duplicate payment processing
 **Priority:** Must
 
+**Module(s):** Payment Processing
+
 **User story:** As the system, I want to use an idempotency key for payment requests so that retrying the same request does not create duplicate payments.
 
 **Acceptance criteria:**
@@ -291,6 +311,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-11 — Enforce the payment lifecycle
 **Priority:** Must
+
+**Module(s):** Payment Processing
 
 **User story:** As the system, I want every payment to follow the defined payment states and transitions so that payment outcomes and wallet movements remain consistent.
 
@@ -351,6 +373,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-12 — Hold and release funds according to payment outcome
 **Priority:** Must
 
+**Module(s):** Accounts and Wallet, Payment Processing
+
 **User story:** As the system, I want to reserve the payment total before contacting the biller and release it when the payment fails so that customers cannot spend funds already committed to a pending payment.
 
 **Acceptance criteria:**
@@ -381,6 +405,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-13 — Handle biller timeouts and unknown outcomes
 **Priority:** Must
+
+**Module(s):** Payment Processing, Biller Integration
 
 **User story:** As the system, I want to handle biller timeouts and re-query payments with unknown outcomes so that I do not release funds while a payment may have succeeded.
 
@@ -421,6 +447,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-14 — Process asynchronous biller callbacks
 **Priority:** Must
 
+**Module(s):** Biller Integration, Payment Processing
+
 **User story:** As the system, I want to process asynchronous payment callbacks from billers so that payments can be updated when the final result arrives after the initial response.
 
 **Acceptance criteria:**
@@ -447,6 +475,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-15 — Integrate with multiple billers
 **Priority:** Must
+
+**Module(s):** Biller Integration
 
 **User story:** As the system, I want to integrate with multiple billers using their respective integration formats and protocols so that PayLink can process bill inquiries and payments across different bill-payment services.
 
@@ -483,6 +513,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-16 — Calculate service fees
 **Priority:** Must
 
+**Module(s):** Fees and Commissions
+
 **User story:** As the system, I want to calculate service fees according to the biller category and configured promotions so that customers are charged the correct total.
 
 **Acceptance criteria:**
@@ -516,6 +548,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-17 — Pay bills on behalf of customers and earn commission
 **Priority:** Should
 
+**Module(s):** Accounts and Wallet, Payment Processing, Fees and Commissions
+
 **User story:** As an agent, I want to make bill payments on behalf of customers so that I can provide payment services and earn a commission.
 
 **Acceptance criteria:**
@@ -542,6 +576,8 @@ This document expresses the refined functional requirements as user stories with
 
 ### US-FR-18 — Enforce single-payment and daily limits
 **Priority:** Must
+
+**Module(s):** Fraud Checks (extra), Payment Processing
 
 **User story:** As the system, I want to enforce single-payment and daily payment limits so that payments outside the permitted limits are rejected.
 
@@ -570,6 +606,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-19 — Block excessive payment attempts
 **Priority:** Should
 
+**Module(s):** Fraud Checks (extra)
+
 **User story:** As the system, I want to temporarily block an account that makes too many payment attempts in a short period so that rapid repeated payments are limited.
 
 **Acceptance criteria:**
@@ -593,45 +631,51 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-20 — Search payment records
 **Priority:** Must
 
-**User story:** As a Support Employee, I want to search for a payment by its reference and view its full history so that I can investigate customer payment issues.
+**Module(s):** Payment Processing
+
+**User story:** As a support employee, I want to search for a payment by its reference and view its full history so that I can investigate customer payment issues.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** a Support Employee is investigating a payment
-  - **When** the Support Employee searches by payment reference
-  - **Then** Support Employees can search for a payment using its reference.
+  - **Given** a support employee is investigating a payment
+  - **When** the support employee searches by payment reference
+  - **Then** support employees can search for a payment using its reference.
 - **Scenario 2**
-  - **Given** a Support Employee is investigating a payment
-  - **When** the Support Employee searches by payment reference
+  - **Given** a support employee is investigating a payment
+  - **When** the support employee searches by payment reference
   - **Then** The system displays the payment's full recorded history.
 - **Scenario 3**
-  - **Given** a Support Employee is investigating a payment
-  - **When** the Support Employee searches by payment reference
+  - **Given** a support employee is investigating a payment
+  - **When** the support employee searches by payment reference
   - **Then** The history includes the payment's state changes and related information needed to investigate the payment.
 
 ### US-FR-21 — Block and unblock customer accounts
 **Priority:** Should
 
-**User story:** As a Support Employee, I want to block or unblock a customer account so that I can respond to account-related support or security issues.
+**Module(s):** Accounts and Wallet, Fraud Checks (extra)
+
+**User story:** As a support employee, I want to block or unblock a customer account so that I can respond to account-related support or security issues.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** a Support Employee is authorized to manage account access
-  - **When** the Support Employee blocks or unblocks an account
-  - **Then** An authorized Support Employee can block an account.
+  - **Given** a support employee is authorized to manage account access
+  - **When** the support employee blocks or unblocks an account
+  - **Then** An authorized support employee can block an account.
 - **Scenario 2**
-  - **Given** a Support Employee is authorized to manage account access
-  - **When** the Support Employee blocks or unblocks an account
-  - **Then** An authorized Support Employee can unblock an account.
+  - **Given** a support employee is authorized to manage account access
+  - **When** the support employee blocks or unblocks an account
+  - **Then** An authorized support employee can unblock an account.
 - **Scenario 3**
-  - **Given** a Support Employee is authorized to manage account access
-  - **When** the Support Employee blocks or unblocks an account
+  - **Given** a support employee is authorized to manage account access
+  - **When** the support employee blocks or unblocks an account
   - **Then** The account's block or unblock action is recorded in the audit log.
 
 ## Notifications and Administration
 
 ### US-FR-22 — Notify customers of payment outcomes
 **Priority:** Must
+
+**Module(s):** Notifications
 
 **User story:** As a customer, I want to receive notifications when a payment completes or fails so that I know its outcome.
 
@@ -648,6 +692,8 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-23 — Retry failed notifications
 **Priority:** Should
 
+**Module(s):** Notifications
+
 **User story:** As the system, I want to retry failed SMS and email notifications so that temporary delivery failures do not immediately result in an undelivered notification.
 
 **Acceptance criteria:**
@@ -663,24 +709,28 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-24 — Configure fees and limits without redeployment
 **Priority:** Should
 
-**User story:** As an Admin, I want to edit fee and limit values without redeploying the application so that business-rule changes can be applied through configuration.
+**Module(s):** Fees and Commissions, Fraud Checks (extra)
+
+**User story:** As an admin, I want to edit fee and limit values without redeploying the application so that business-rule changes can be applied through configuration.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an Admin is authorized to change business configuration
-  - **When** the Admin updates a fee or limit
-  - **Then** An Admin can edit configured service-fee values.
+  - **Given** an admin is authorized to change business configuration
+  - **When** the admin updates a fee or limit
+  - **Then** An admin can edit configured service-fee values.
 - **Scenario 2**
-  - **Given** an Admin is authorized to change business configuration
-  - **When** the Admin updates a fee or limit
-  - **Then** An Admin can edit configured payment-limit values.
+  - **Given** an admin is authorized to change business configuration
+  - **When** the admin updates a fee or limit
+  - **Then** An admin can edit configured payment-limit values.
 - **Scenario 3**
-  - **Given** an Admin is authorized to change business configuration
-  - **When** the Admin updates a fee or limit
+  - **Given** an admin is authorized to change business configuration
+  - **When** the admin updates a fee or limit
   - **Then** Updated values are used by the relevant fee and limit checks without requiring an application redeployment.
 
 ### US-FR-25 — Audit money movements and administrative actions
 **Priority:** Must
+
+**Module(s):** Accounts and Wallet, Biller Catalog, Fees and Commissions, Fraud Checks (extra)
 
 **User story:** As the system, I want to audit every money movement and administrative action so that important operations can be traced.
 
@@ -709,23 +759,25 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-26 — View daily payment and revenue totals
 **Priority:** Could
 
-**User story:** As an Admin, I want to view daily payment totals, service fees, agent commissions, and failures by biller so that I can monitor PayLink's daily activity.
+**Module(s):** Payment Processing, Fees and Commissions, Biller Integration
+
+**User story:** As an admin, I want to view daily payment totals, service fees, agent commissions, and failures by biller so that I can monitor PayLink's daily activity.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an Admin requests daily activity totals
+  - **Given** an admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily totals for payments.
 - **Scenario 2**
-  - **Given** an Admin requests daily activity totals
+  - **Given** an admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily service-fee totals.
 - **Scenario 3**
-  - **Given** an Admin requests daily activity totals
+  - **Given** an admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily agent-commission totals.
 - **Scenario 4**
-  - **Given** an Admin requests daily activity totals
+  - **Given** an admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily failure totals grouped by biller.
 
