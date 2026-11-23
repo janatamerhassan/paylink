@@ -389,13 +389,21 @@ This document expresses the refined functional requirements as user stories with
   - **When** the biller does not respond within the timeout
   - **Then** The system re-queries an Unknown payment up to three times, after 1, 5, and 15 minutes.
 - **Scenario 5**
-  - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
-  - **Then** If the outcome remains unresolved after the retries, the payment is handled through reconciliation.
+  - **Given** a payment remains Unknown after the three re-query attempts
+  - **When** the system processes the relevant biller settlement file
+  - **Then** The system compares the settlement data with the unresolved payment record as an internal step for confirming the payment outcome.
 - **Scenario 6**
-  - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
-  - **Then** The system releases held funds only after it has confirmation that the payment failed or was not made.
+  - **Given** a payment remains Unknown after the three re-query attempts
+  - **When** the settlement data confirms that the biller received the payment
+  - **Then** The system updates the payment to Completed.
+- **Scenario 7**
+  - **Given** a payment remains Unknown after the three re-query attempts
+  - **When** the settlement data confirms that the biller did not receive the payment
+  - **Then** The system updates the payment to Failed and releases the held funds.
+- **Scenario 8**
+  - **Given** a payment remains Unknown after the three re-query attempts
+  - **When** the payment outcome has not been confirmed
+  - **Then** The system keeps the held funds reserved and does not automatically release them.
 
 ### US-FR-14 — Process asynchronous biller callbacks
 **Priority:** Must
@@ -607,7 +615,7 @@ This document expresses the refined functional requirements as user stories with
   - **When** the Support Employee blocks or unblocks an account
   - **Then** The account's block or unblock action is recorded in the audit log.
 
-## Notifications, Administration, and Reconciliation
+## Notifications and Administration
 
 ### US-FR-22 — Notify customers of payment outcomes
 **Priority:** Must
@@ -685,29 +693,6 @@ This document expresses the refined functional requirements as user stories with
   - **When** the system records the action
   - **Then** The ledger remains the source for wallet-balance calculations; the audit log does not replace it.
 
-### US-FR-26 — Reconcile payments using settlement data
-**Priority:** Should
-
-**User story:** As an operations user, I want to reconcile payment records against a biller's settlement file so that unresolved payment outcomes can be confirmed.
-
-**Acceptance criteria:**
-- **Scenario 1**
-  - **Given** a biller settlement file is available
-  - **When** the reconciliation process compares it with PayLink records
-  - **Then** The system can process the relevant daily settlement file.
-- **Scenario 2**
-  - **Given** a biller settlement file is available
-  - **When** the reconciliation process compares it with PayLink records
-  - **Then** The reconciliation identifies payment outcomes that need to be confirmed or corrected.
-- **Scenario 3**
-  - **Given** a biller settlement file is available
-  - **When** the reconciliation process compares it with PayLink records
-  - **Then** Reconciliation can resolve payments that remained Unknown after the configured re-query attempts.
-- **Scenario 4**
-  - **Given** a biller settlement file is available
-  - **When** the reconciliation process compares it with PayLink records
-  - **Then** Held funds are released only when reconciliation confirms that the payment was not made.
-
 ### US-FR-28 — View daily payment and revenue totals
 **Priority:** Could
 
@@ -779,12 +764,12 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-3 — Resilience
 **Original target:** A biller outage does not stop payments to other billers.
 
-**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations. Requests sent to the unavailable live biller follow the payment lifecycle in Section 2.5 and BR-9: the request remains in `SentToBiller` until the configured 10-second live-biller timeout; if no response is received, it moves to `Unknown`. The funds remain held while the outcome is uncertain. The system re-queries an `Unknown` payment after 1, 5, and 15 minutes (up to three attempts), then leaves it for reconciliation. A later confirmed success moves it to `Completed`; a confirmed refusal or reconciliation finding that the payment was not made moves it to `Failed`, after which the held funds are released.
+**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations. Requests sent to the unavailable live biller follow the payment lifecycle in Section 2.5 and BR-9: the request remains in `SentToBiller` until the configured 10-second live-biller timeout; if no response is received, it moves to `Unknown`. The funds remain held while the outcome is uncertain. The system re-queries an `Unknown` payment after 1, 5, and 15 minutes (up to three attempts), then uses the internal settlement-file reconciliation step to confirm the outcome. A later confirmed success moves it to `Completed`; a confirmed refusal or settlement-file confirmation that the payment was not made moves it to `Failed`, after which the held funds are released.
 
 **Verification:**
 - Simulate an outage of one mock biller and submit payment requests to that biller.
 - Verify that each unanswered live-biller request follows the specified timeout and lifecycle behavior: it becomes `Unknown` after 10 seconds, and its funds remain held.
-- Verify that the system performs up to three re-query attempts after 1, 5, and 15 minutes, then leaves unresolved outcomes for reconciliation.
+- Verify that the system performs up to three re-query attempts after 1, 5, and 15 minutes, then verifies that unresolved outcomes are checked against settlement data as an internal system step.
 - While the first biller is unavailable, submit payment requests to at least one other healthy mock biller.
 - Verify that requests to the healthy biller continue through the normal payment flow and are not blocked by the unavailable biller.
 
@@ -859,7 +844,7 @@ The following items appear in the brief but belong under technical, architectura
 - A relational database with at least 10 tables and schema migrations stored in the repository.
 - At least 20 documented REST endpoints and one asynchronous flow.
 - At least five design patterns used for justified reasons.
-- A layered or hexagonal modular monolith in Phase 1, followed by an event-driven or service-based evolution of Notifications and Reconciliation.
+- A layered or hexagonal modular monolith in Phase 1, followed by an event-driven or service-based evolution of Notifications.
 - Dockerfiles and a Docker Compose setup for the application, database, and mock billers.
 - A GitHub Actions pipeline that builds, lints, tests, reports coverage, builds images, and deploys locally.
 
