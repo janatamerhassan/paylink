@@ -168,24 +168,24 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-6 — Manage billers and services
 **Priority:** Must
 
-**User story:** As an administrator, I want to add, edit, and disable billers and their services so that PayLink can manage the bill-payment providers it supports.
+**User story:** As an Admin, I want to add, edit, and disable billers and their services so that PayLink can manage the bill-payment providers it supports.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an administrator is authorized to manage billers
-  - **When** the administrator manages a biller or service
-  - **Then** An administrator can add a biller.
+  - **Given** an Admin is authorized to manage billers
+  - **When** the Admin manages a biller or service
+  - **Then** An Admin can add a biller.
 - **Scenario 2**
-  - **Given** an administrator is authorized to manage billers
-  - **When** the administrator manages a biller or service
-  - **Then** An administrator can edit biller and service information.
+  - **Given** an Admin is authorized to manage billers
+  - **When** the Admin manages a biller or service
+  - **Then** An Admin can edit biller and service information.
 - **Scenario 3**
-  - **Given** an administrator is authorized to manage billers
-  - **When** the administrator manages a biller or service
-  - **Then** An administrator can disable a biller or service.
+  - **Given** an Admin is authorized to manage billers
+  - **When** the Admin manages a biller or service
+  - **Then** An Admin can disable a biller or service.
 - **Scenario 4**
-  - **Given** an administrator is authorized to manage billers
-  - **When** the administrator manages a biller or service
+  - **Given** an Admin is authorized to manage billers
+  - **When** the Admin manages a biller or service
   - **Then** Disabled billers or services are not offered for new customer payments.
 
 ### US-FR-7 — View available billers and required information
@@ -572,39 +572,39 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-20 — Search payment records
 **Priority:** Must
 
-**User story:** As a support user, I want to search for a payment by its reference and view its full history so that I can investigate customer payment issues.
+**User story:** As a Support Employee, I want to search for a payment by its reference and view its full history so that I can investigate customer payment issues.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** a support user is investigating a payment
-  - **When** the support user searches by payment reference
-  - **Then** Support users can search for a payment using its reference.
+  - **Given** a Support Employee is investigating a payment
+  - **When** the Support Employee searches by payment reference
+  - **Then** Support Employees can search for a payment using its reference.
 - **Scenario 2**
-  - **Given** a support user is investigating a payment
-  - **When** the support user searches by payment reference
+  - **Given** a Support Employee is investigating a payment
+  - **When** the Support Employee searches by payment reference
   - **Then** The system displays the payment's full recorded history.
 - **Scenario 3**
-  - **Given** a support user is investigating a payment
-  - **When** the support user searches by payment reference
+  - **Given** a Support Employee is investigating a payment
+  - **When** the Support Employee searches by payment reference
   - **Then** The history includes the payment's state changes and related information needed to investigate the payment.
 
 ### US-FR-21 — Block and unblock customer accounts
 **Priority:** Should
 
-**User story:** As a support user, I want to block or unblock a customer account so that I can respond to account-related support or security issues.
+**User story:** As a Support Employee, I want to block or unblock a customer account so that I can respond to account-related support or security issues.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** a support user is authorized to manage account access
-  - **When** the support user blocks or unblocks an account
-  - **Then** An authorized support user can block an account.
+  - **Given** a Support Employee is authorized to manage account access
+  - **When** the Support Employee blocks or unblocks an account
+  - **Then** An authorized Support Employee can block an account.
 - **Scenario 2**
-  - **Given** a support user is authorized to manage account access
-  - **When** the support user blocks or unblocks an account
-  - **Then** An authorized support user can unblock an account.
+  - **Given** a Support Employee is authorized to manage account access
+  - **When** the Support Employee blocks or unblocks an account
+  - **Then** An authorized Support Employee can unblock an account.
 - **Scenario 3**
-  - **Given** a support user is authorized to manage account access
-  - **When** the support user blocks or unblocks an account
+  - **Given** a Support Employee is authorized to manage account access
+  - **When** the Support Employee blocks or unblocks an account
   - **Then** The account's block or unblock action is recorded in the audit log.
 
 ## Notifications, Administration, and Reconciliation
@@ -642,20 +642,20 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-24 — Configure fees and limits without redeployment
 **Priority:** Should
 
-**User story:** As an administrator, I want to edit fee and limit values without redeploying the application so that business-rule changes can be applied through configuration.
+**User story:** As an Admin, I want to edit fee and limit values without redeploying the application so that business-rule changes can be applied through configuration.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an administrator is authorized to change business configuration
-  - **When** the administrator updates a fee or limit
-  - **Then** An administrator can edit configured service-fee values.
+  - **Given** an Admin is authorized to change business configuration
+  - **When** the Admin updates a fee or limit
+  - **Then** An Admin can edit configured service-fee values.
 - **Scenario 2**
-  - **Given** an administrator is authorized to change business configuration
-  - **When** the administrator updates a fee or limit
-  - **Then** An administrator can edit configured payment-limit values.
+  - **Given** an Admin is authorized to change business configuration
+  - **When** the Admin updates a fee or limit
+  - **Then** An Admin can edit configured payment-limit values.
 - **Scenario 3**
-  - **Given** an administrator is authorized to change business configuration
-  - **When** the administrator updates a fee or limit
+  - **Given** an Admin is authorized to change business configuration
+  - **When** the Admin updates a fee or limit
   - **Then** Updated values are used by the relevant fee and limit checks without requiring an application redeployment.
 
 ### US-FR-25 — Audit money movements and administrative actions
@@ -711,23 +711,23 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-28 — View daily payment and revenue totals
 **Priority:** Could
 
-**User story:** As an administrator, I want to view daily payment totals, service fees, agent commissions, and failures by biller so that I can monitor PayLink's daily activity.
+**User story:** As an Admin, I want to view daily payment totals, service fees, agent commissions, and failures by biller so that I can monitor PayLink's daily activity.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an administrator requests daily activity totals
+  - **Given** an Admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily totals for payments.
 - **Scenario 2**
-  - **Given** an administrator requests daily activity totals
+  - **Given** an Admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily service-fee totals.
 - **Scenario 3**
-  - **Given** an administrator requests daily activity totals
+  - **Given** an Admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily agent-commission totals.
 - **Scenario 4**
-  - **Given** an administrator requests daily activity totals
+  - **Given** an Admin requests daily activity totals
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily failure totals grouped by biller.
 
