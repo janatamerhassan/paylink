@@ -684,3 +684,26 @@ The requested destination was `docs/design/pay bill-sequence diagram.pml` in the
 **Design note**
 
 The diagram represents the main success and failure paths. The class diagram also contains a `Refund` subclass of `Transaction`; the sequence could be made more explicit in a future refinement by showing creation of a Refund transaction when a payment fails, rather than showing only the wallet refund and refund ledger entry.
+
+### 45. Standardize stakeholder names and module names across requirements
+
+**User prompt**
+
+> "use actor name and user name in user stories also with names of modules in the pdf so everything is consistent"
+
+**Assistant action and decisions**
+
+- Updated `docs/requirements.md` so all 26 user stories use consistent actor names: customer, agent, admin, support employee, and system.
+- Added a `Module(s)` label to each user story, using the module names from the assignment PDF.
+- Updated the stakeholder table's related-modules column to use the same PDF module names.
+- Kept Reconciliation out as a separate module, consistent with the project's earlier scope decision.
+- Preserved the existing requirement IDs, priorities, acceptance criteria, and refinements.
+- Verified that the requirements file contains 26 user stories and 26 corresponding module labels.
+
+**Assistant follow-up**
+
+The user then asked:
+
+> "log this change in prompt-log"
+
+This entry records that requirements-document consistency update.
