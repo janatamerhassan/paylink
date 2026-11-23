@@ -3,62 +3,45 @@ title PayLink - Payment State Diagram
 
 left to right direction
 
-skinparam backgroundColor white
-skinparam shadowing false
-skinparam roundcorner 15
 skinparam linetype ortho
-skinparam defaultFontName Arial
-skinparam defaultFontSize 13
-skinparam ArrowColor #526579
-skinparam ArrowThickness 1.2
+skinparam shadowing false
 skinparam nodesep 55
 skinparam ranksep 65
-
 skinparam state {
-    BackgroundColor #F1F5F9
-    BorderColor #64748B
-    FontColor #1E293B
-    FontSize 13
-    AttributeFontSize 11
+    BackgroundColor White
+    BorderColor #555555
+    FontColor #222222
+    RoundCorner 12
 }
 
-state "Initiated" as Initiated
+[*] --> Initiated
+
 state "Funds Held" as FundsHeld
 state "Sent to Biller" as SentToBiller
-
-state "Completed" as Completed #D1FAE5
-state "Failed" as Failed
-state "Refunded" as Refunded #DBEAFE
-state "Rejected" as Rejected #FEE2E2
-state "Unknown" as Unknown #FEF3C7
-
-[*] --> Initiated
 
 ' Main payment flow
 Initiated -right-> FundsHeld : Checks pass\nSufficient funds
 FundsHeld -right-> SentToBiller : Request sent
 
-' Separate outcome branches
+' Successful outcome
 SentToBiller -up-> Completed : Biller confirms
+Completed --> [*]
+
+' Failed outcome and refund
 SentToBiller -right-> Failed : Biller refuses
-SentToBiller -down-> Unknown : Timeout
-
-Initiated -down-> Rejected : Checks fail\nInsufficient funds
-
-' Refund follows failure
 Failed -right-> Refunded : Release held funds
+Refunded --> [*]
 
-' Unknown outcome resolution
+' Rejected before funds are held
+Initiated -down-> Rejected : Checks fail\nInsufficient funds
+Rejected --> [*]
+
+' Timeout and later confirmation
+SentToBiller -down-> Unknown : Timeout
 Unknown -up-> Completed : Later confirmation\nSuccessful
 Unknown -right-> Failed : Later confirmation\nUnsuccessful
 
-' Terminal states
-Completed --> [*]
-Rejected --> [*]
-Refunded --> [*]
-
 note bottom of Unknown
-  **Unknown payment handling**
   Re-query after:
   - 1 minute
   - 5 minutes
@@ -70,5 +53,9 @@ note bottom of Unknown
   Funds remain held until
   the outcome is confirmed.
 end note
+
+' Layout hints
+Completed -[hidden]down-> Failed
+Rejected -[hidden]right-> Unknown
 
 @enduml
