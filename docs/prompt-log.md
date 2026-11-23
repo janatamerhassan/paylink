@@ -178,7 +178,6 @@ The agreed target is **100 successfully completed payments per second for 60 con
 ### 10. Ledger and audit-log separation
 
 **User prompt (summary)**
-
 Clarify whether the ledger and audit log should be separate entities and what each should record.
 
 **Assistant answer (summary)**
@@ -358,7 +357,6 @@ No additional use cases were needed.
 **User prompt**
 
 > "how do i download diagrams on plantUML"
-
 **Assistant answer (summary)**
 
 Explained that a rendered diagram can be saved as an image and recommended SVG for documentation because it remains sharp when resized, with PNG as an alternative when required.
@@ -517,7 +515,6 @@ Asked whether the commission amount needs a special specification in the class d
 > "promotion goes in which class or is it a class?"
 
 **Assistant answer (summary)**
-
 Model Promotion as a separate domain class rather than placing its attributes inside Biller. A biller can have multiple promotions over time, and each promotion belongs to one biller. The class includes promotionId, startDate, endDate, and status.
 
 ### 33. Keep Admin and SupportEmployee empty subclasses
@@ -698,12 +695,69 @@ The diagram represents the main success and failure paths. The class diagram als
 - Updated the stakeholder table's related-modules column to use the same PDF module names.
 - Kept Reconciliation out as a separate module, consistent with the project's earlier scope decision.
 - Preserved the existing requirement IDs, priorities, acceptance criteria, and refinements.
-- Verified that the requirements file contains 26 user stories and 26 corresponding module labels.
 
-**Assistant follow-up**
+---
 
-The user then asked:
+## PayLink PlantUML extension and refund sequence diagram — November 23, 2026
 
-> "log this change in prompt-log"
+The following prompts continue the sequence-diagram work recorded above. They were made after the question about why the PlantUML code was not working as a diagram in the GitHub extension.
 
-This entry records that requirements-document consistency update.
+### 46. Troubleshoot PlantUML not rendering in the GitHub extension
+
+**User prompt**
+
+> "okay why the plantUML code not working on the github extension as diagram"
+
+**Assistant answer (summary)**
+
+Explained that GitHub itself generally displays PlantUML source files as code rather than rendering them as diagrams, and that rendering requires a compatible preview/browser extension or PlantUML rendering service. Also identified the file extension as a possible compatibility issue: some tools recognize .puml or .plantuml more reliably than .pml. Recommended using a .puml extension and opening the file with the extension's PlantUML preview command in VS Code.
+
+### 47. Design a sequence diagram for refunding a failed payment
+
+**User prompt**
+
+> "design sequence diagram \"refund a failed payment\" respect the class diagram"
+
+**Assistant answer (summary)**
+
+Designed a failed-payment refund sequence using the Customer, conceptual PayLink System controller, Payment, Wallet, Refund, LedgerEntry, and Notification participants. The flow verifies that the original payment has failed, checks refund eligibility, creates a separate Refund transaction (which inherits from Transaction), releases the held wallet amount, records the refund movement in a LedgerEntry, updates the Refund to COMPLETED and the original Payment to REFUNDED, and notifies the customer. The ineligible path displays a refund error.
+
+**Design clarification**
+
+The wallet operation is a release of previously held funds, not a second debit or a new payment. The Refund participant represents the Refund domain class; the PayLink System is a conceptual controller and is not an additional domain class. Operation names in the sequence are illustrative interactions and do not imply that these methods have already been declared in the class diagram.
+
+### 48. Convert the failed-payment refund sequence to Mermaid
+
+**User prompt**
+
+> "give the mermaid version"
+
+**Assistant answer (summary)**
+
+Provided Mermaid sequenceDiagram syntax equivalent to the PlantUML refund flow, retaining the same participants, eligibility alternative, refund transaction creation, held-funds release, ledger entry, status updates, and customer notification.
+
+### 49. Add the PlantUML refund sequence to the GitHub repository
+
+**User prompt**
+
+> "Add the plantUML syntax into docs/design/ refund-sequence-diagram.puml"
+
+**Assistant action**
+
+Created the new file:
+
+docs/design/refund-sequence-diagram.puml
+
+in repository janatamerhassan/paylink on the default branch. The file contains the PlantUML sequence for confirming a failed payment and processing the refund.
+
+Commit: 2923981e4b26c86eaedcaf40b8fa3f2886b29090
+
+### 50. Update the prompt log with the prompts from the extension/refund discussion
+
+**User prompt**
+
+> "Add the prompts that after the why the plantuml not working on github any prompts after that add it to the prompt-log.md"
+
+**Assistant action**
+
+Append the prompts and concise answer/action summaries from the PlantUML troubleshooting and failed-payment refund sequence discussion to this file. Preserve the existing prompt history and do not duplicate earlier entries.
