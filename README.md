@@ -18,9 +18,22 @@ Then open http://localhost:8080/actuator/health
 ## Run the tests
 mvn verify
 
+## Design diagrams
+
+The diagrams are stored as PlantUML files in `docs/design/`.
+
+- [Customer use case diagram](docs/design/customer-use-case.puml)
+- [Agent use case diagram](docs/design/agent-use-case.puml)
+- [Admin use case diagram](docs/design/admin-use-case.puml)
+- [External biller use case diagram](docs/design/external-biller-use-case.puml)
+- [Support employee use case diagram](docs/design/support-employee-use-case.puml)
+- [Payment state diagram](docs/design/payment-state-diagram.puml)
+
+Open a diagram link to view its PlantUML source. To see the rendered diagram, open the file in a PlantUML-compatible viewer or IDE extension.
+
 ## Project structure
-/docs        requirements, design diagrams, ADRs, prompt log
-/src         application code
+`/docs`        requirements, design diagrams, ADRs, prompt log
+`/src`         application code
 
 ## Team
 Names and who led what (Phase 1 roles)
