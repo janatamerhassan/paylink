@@ -31,6 +31,10 @@ The diagrams are stored as PlantUML files in `docs/design/`.
 
 Open a diagram link to view its PlantUML source. To see the rendered diagram, open the file in a PlantUML-compatible viewer or IDE extension.
 
+## Shared project files
+
+- [PayLink shared Google Drive folder](https://drive.google.com/drive/folders/1vUPXv-m-Cu0GlMJfBzvJkSdh6bhFQYhM)
+
 ## Project structure
 `/docs`        requirements, design diagrams, ADRs, prompt log
 `/src`         application code
