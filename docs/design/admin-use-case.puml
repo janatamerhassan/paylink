@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+
+actor Admin
+
+rectangle "PayLink System" {
+    usecase "Log In" as UC1
+    usecase "Manage Billers and Services" as UC2
+    usecase "Configure Fees and Limits" as UC3
+    usecase "View Daily Payment\nand Revenue Totals" as UC4
+    usecase "Record Audit Logs" as UC5
+}
+
+Admin -- UC1
+Admin -- UC2
+Admin -- UC3
+Admin -- UC4
+
+UC2 ..> UC5 : <<include>>
+UC3 ..> UC5 : <<include>>
+
+note right of UC4
+  The daily report includes:
+  - Total payments
+  - Total service fees
+  - Total agent commissions
+  - Total payment failures per biller
+end note
+
+@enduml
