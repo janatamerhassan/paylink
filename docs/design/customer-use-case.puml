@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+
+actor Customer
+
+rectangle "PayLink System" {
+    usecase "Register Account" as UC1
+    usecase "Verify Account" as UC2
+    usecase "Log In" as UC3
+    usecase "View Wallet Balance" as UC4
+    usecase "View Transaction History" as UC5
+    usecase "Top Up Wallet" as UC6
+    usecase "Upgrade to Verified Account" as UC7
+    usecase "View Billers and Services" as UC8
+    usecase "Inquire About Bill" as UC9
+    usecase "Calculate Service Fee" as UC10
+    usecase "Pay Bill" as UC11
+    usecase "Check Payment Limits and Fraud Rules" as UC12
+    usecase "Receive Payment Notification" as UC13
+}
+
+Customer -- UC1
+Customer -- UC3
+Customer -- UC4
+Customer -- UC5
+Customer -- UC6
+Customer -- UC7
+Customer -- UC8
+Customer -- UC9
+Customer -- UC11
+Customer -- UC13
+
+UC1 ..> UC2 : <<include>>
+UC9 ..> UC10 : <<include>>
+UC11 ..> UC12 : <<include>>
+
+@enduml
