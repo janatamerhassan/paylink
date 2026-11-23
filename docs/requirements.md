@@ -10,7 +10,7 @@ This document expresses the refined functional requirements as user stories with
 | Agent | Performs payments at a shop terminal | Commission, easy top-ups | Accounts and Wallet, Payment Processing, Fees and Commissions |
 | Biller (ElectroCo, AquaCo, TopUpNet, etc.) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payment Processing |
 | Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees and Commissions, Fraud Checks (extra) |
-| support employee | Resolves problems | Search payments, block accounts | Payment Processing, Fraud Checks (extra) |
+| Support Employee | Resolves problems | Search payments, block accounts | Payment Processing, Fraud Checks (extra) |
 | Regulator and auditor | Provides oversight | Full audit trail of money movement | Accounts and Wallet, Payment Processing |
 
 
