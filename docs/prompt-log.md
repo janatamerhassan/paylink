@@ -20,7 +20,11 @@
 
 > "this is updated in the requirements right?"
 
-> "A) 1. first registration requires phone number, then later log in requires at least one is required 2. account is activated when its verified through email or sms 3. Should we keep the difference between basic and verified accounts limited to the daily payment limit, as the brief explicitly states?: YES. 4. for each user display only relevant information, when its a normal user only display the amount paid + service fee = total amount paid, if its an agent display the commission and other relevant info. for each type of transaction, display the amount and type. 5. retry if failed 6. make the cash top-up workflow so that the system needs to check that the user is agent so that they can send the money given to them by the user to the user's balance. 7.\n\n- Wallet top-up\n- Bill payment\n- Refund, only 8. make the ledger entry fields so that it doesnt conflict with any business rules 9. make it display rejected or failed 10. remove FR-27, completed payment is a final state 11. Should push notifications also have three retries: no 12. what do you mean like make its priority must instead of should? 13. no netCo is optional"
+> "A) 1. first registration requires phone number, then later log in requires at least one is required 2. account is activated when its verified through email or sms 3. Should we keep the difference between basic and verified accounts limited to the daily payment limit, as the brief explicitly states?: YES. 4. for each user display only relevant information, when its a normal user only display the amount paid + service fee = total amount paid, if its an agent display the commission and other relevant info. for each type of transaction, display the amount and type. 5. retry if failed 6. make the cash top-up workflow so that the system needs to check that the user is agent so that they can send the money given to them by the user to the user's balance. 7.
+
+- Wallet top-up
+- Bill payment
+- Refund, only 8. make the ledger entry fields so that it doesnt conflict with any business rules 9. make it display rejected or failed 10. remove FR-27, completed payment is a final state 11. Should push notifications also have three retries: no 12. what do you mean like make its priority must instead of should? 13. no netCo is optional"
 
 > "leave it at should"
 
@@ -114,19 +118,11 @@ The following decisions were confirmed:
 
 ### 6. FR-19 priority
 
-**User prompt**
+**User prompt (summary)**
 
-> "what do you mean like make its priority must instead of should?"
+Asked whether FR-19's priority should be changed to Must or remain as specified.
 
 **Assistant answer (summary)**
-
-The question was whether to keep FR-19's original priority or raise it. FR-19 concerns blocking an account for 10 minutes after more than five payments within 60 seconds. The brief labels it Should.
-
-**User prompt**
-
-> "leave it at should"
-
-**Assistant answer**
 
 Keep FR-19 at **Should**, exactly as specified in the brief. Do not change it to Must.
 
@@ -238,7 +234,6 @@ Updated `docs/requirements.md`:
 **Assistant action**
 
 Add the unlogged refinement prompts and their corresponding decision summaries to this file. The earlier push-notification decision remains no push retries; the latest requirements update restores that behavior in line with the brief.
-
 
 ---
 
@@ -395,3 +390,11 @@ Explained that Safari was opening **Save Webpage**, not **Save Image As**. Sugge
 **Assistant action**
 
 Append the previously unlogged PayLink prompts and concise assistant answer/decision summaries to this file, avoiding duplication of prompts already recorded in earlier sections.
+
+---
+
+## Name for prompt-log attribution
+
+**User name:** Lydia Ayman
+
+**Purpose:** Use this name as the author/attribution name in the PayLink prompt log where a student or author name is required. Do not change the existing prompt history or other project content solely for this attribution.
