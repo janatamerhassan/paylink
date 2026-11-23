@@ -441,3 +441,141 @@ The user requested a preview of the PlantUML source before approving any change.
 **Final decision**
 
 Accept the revised layout and styling. Keep the payment-state behavior consistent with the requirements; the refinement was primarily visual and did not introduce new payment states or business rules.
+
+---
+
+## PayLink functional-requirement extraction and class-diagram work — previously unlogged prompts
+
+This section records the remaining prompts from the November 22–23, 2026 PayLink conversations that were not already represented above. Exact wording is quoted where available; otherwise, prompts are summarized. Existing entries covering FR-15, actor naming, reconciliation, FR-26, and payment-state diagram styling are not repeated.
+
+### 28. Extract functional requirements and review refinement scope
+
+**User prompts**
+
+> "Extract the functional requirements from the document"
+
+> "what are the ambiguities/inconsistencies, conflicts with business/NFR rules, and what should be refined before user stories?"
+
+> "does the pdf allow us to refine or do we have to implement only the given requirements?"
+
+**Assistant answer (summary)**
+
+- Extract the functional requirements and preserve their identifiers and priorities from the assignment brief.
+- Before converting them into user stories, identify ambiguities and conflicts with business rules, the payment lifecycle, NFRs, and technical/architecture constraints.
+- Refinement is allowed to clarify and complete requirements, but it must not contradict fixed business rules, required Must-level behavior, lifecycle constraints, NFRs, or architecture constraints. Record decisions and distinguish explicit brief content from team decisions.
+- Issues discussed included the conflict between FR-27 and the rule that Completed is final, the distinction between Failed and the release of held funds, Unknown-payment handling, biller-specific inquiry capabilities, and the optional status of NetCo.
+
+### 29. Clarify the PlantUML GitHub browser extension
+
+**User prompts**
+
+> "can this extension upload the code on github"
+
+> "what does the extension do?"
+
+> "can you take plantUMl code and upload it in the repo design folder?"
+
+> "upload the rest of the diagrams each actor but only the updated version"
+
+**Assistant answer (summary)**
+
+- The PlantUML GitHub browser extension renders existing PlantUML source files in GitHub's browser interface; it does not upload, create, or commit source files to the repository.
+- Repository changes must be made separately by committing or uploading the .puml source files.
+- The user requested the remaining actor diagrams to be uploaded to the repository's design folder, using only their updated versions rather than older drafts.
+
+### 30. Decide whether FeeCalculator belongs in the class diagram
+
+**User prompt (summary)**
+
+Asked whether a FeeCalculator class should be added to the PayLink domain-level class diagram.
+
+**Assistant answer (summary)**
+
+Do not add FeeCalculator to the domain-level class diagram. It represents a calculation/service responsibility rather than a core domain entity. Keep fee calculation rules in the requirements; a service class may be considered later in a design-level diagram if needed. Do not introduce a separate FeeRule class.
+
+### 31. Model agent commission and attributes
+
+**User prompts (available wording and summaries)**
+
+> "why does agent have no attributes?"
+
+> "no add these attributes"
+
+Asked whether the commission amount needs a special specification in the class diagram, and whether the agent should have a commission-rate attribute.
+
+**Assistant answer and decisions (summary)**
+
+- Add agentId to Agent, as explicitly requested, even though User already has the inherited userId.
+- The user initially accepted adding both agentId and commissionRate, then the recommendation was to remove commissionRate because the rate is a fixed business rule rather than a necessary per-agent attribute. Retain agentId only.
+- Keep commissionAmount in Payment. It represents the commission associated with an agent-performed payment. The condition for when it applies and when it is credited belongs in the requirements/business rules; the user decided that an extra explanatory note in the class diagram was unnecessary.
+- Do not create a separate AgentCommission class.
+
+### 32. Decide whether Promotion is a class
+
+**User prompt**
+
+> "promotion goes in which class or is it a class?"
+
+**Assistant answer (summary)**
+
+Model Promotion as a separate domain class rather than placing its attributes inside Biller. A biller can have multiple promotions over time, and each promotion belongs to one biller. The class includes promotionId, startDate, endDate, and status.
+
+### 33. Keep Admin and SupportEmployee empty subclasses
+
+**User prompt (summary)**
+
+Asked why Admin and SupportEmployee had no attributes.
+
+**Assistant answer and decision (summary)**
+
+They inherit common identity and account attributes from the abstract User class. Their roles and permissions are not necessarily represented as additional attributes in this domain model. The user explicitly requested that Admin and SupportEmployee remain empty subclasses.
+
+### 34. Refine the class diagram's package layout and spacing
+
+**User prompts (available wording and summaries)**
+
+> "package names still overlap"
+
+> "theres a floating performs under auditlog"
+
+> "no the spaces are large here"
+
+Asked for repeated revisions to prevent package names, association labels, multiplicities, and connector lines from overlapping.
+
+**Assistant answer and decisions (summary)**
+
+- Adjust the PlantUML layout and spacing to improve readability.
+- Reduce the visual weight of package/section borders relative to association lines where possible.
+- Remove packages when their labels and borders create overlap or clutter.
+- Keep Admin and SupportEmployee empty, as requested.
+- Avoid excessive whitespace; use a compact but readable layout.
+- Use hidden relationships only as layout hints, not as domain associations.
+- The user supplied a final package-based version with nodesep 75, ranksep 90, orthogonal lines, directional associations, and hidden layout hints, and explicitly designated that version as final for upload.
+
+### 35. Upload the final domain-level class diagram
+
+**User request**
+
+> "this is final upload this to github in design folder"
+
+The user supplied the complete final PlantUML source for PayLink - Domain-Level Class Diagram.
+
+**Assistant action**
+
+Uploaded the supplied source to:
+
+docs/design/class-diagram.puml
+
+in repository janatamerhassan/paylink, branch main. The previous file was an empty placeholder and was replaced with the complete supplied diagram. The assistant fetched the file after the commit and verified that it begins with @startuml and ends with @enduml.
+
+Commit: e71c6ae9c0cf3d92883d726794063217235d2a8d
+
+### 36. Update the prompt log with all remaining prompts
+
+**User prompt**
+
+> "log all unlogged prompts on prompt-log.md"
+
+**Assistant action**
+
+Append the remaining unlogged prompts and concise answer/decision summaries from the recent PayLink functional-requirement and class-diagram conversations, while preserving the existing prompt-log content and avoiding duplicate entries.
