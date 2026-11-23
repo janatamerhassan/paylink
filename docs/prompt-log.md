@@ -623,16 +623,6 @@ Added the finalized PlantUML ER diagram to `docs/design/erd.puml` in `janatamerh
 
 The following prompts from the recent sequence-diagram discussion were not yet recorded above. Exact wording is quoted where available; repeated requests to create the same folder are consolidated.
 
-### 39. Review how to create a sequence diagram from the class diagram
-
-**User prompt**
-
-> "explaim the sequemce diagram and how i work on it from the class diagrqm because i fogot it"
-
-**Assistant answer (summary)**
-
-Explained the purpose of a sequence diagram, how to identify the scenario and participating objects from the class diagram, how to order messages chronologically, and how to represent alternative flows. The sequence diagram should model one specific use case and use class operations and relationships consistently.
-
 ### 40. Design the PayLink bill-payment sequence
 
 **User prompt**
