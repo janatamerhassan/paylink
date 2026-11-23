@@ -8,10 +8,13 @@ This document expresses the refined functional requirements as user stories with
 |---|---|---|---|
 | Customer | Pays bills from a wallet | Correct charges, clear results, fast payment | Accounts and Wallet, Biller Catalog, Payment Processing, Fees and Commissions, Notifications |
 | Agent | Performs payments at a shop terminal | Commission, easy top-ups | Accounts and Wallet, Payment Processing, Fees and Commissions |
-| Biller (ElectroCo, AquaCo, TopUpNet, etc.) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payment Processing |
+| Biller (ElectroCo, AquaCo, TopUpNet, NetCo [optional]) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payment Processing |
 | Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees and Commissions, Fraud Checks (extra) |
 | Support Employee | Resolves problems | Search payments, block accounts | Payment Processing, Fraud Checks (extra) |
 | Regulator and auditor | Provides oversight | Full audit trail of money movement | Accounts and Wallet, Payment Processing |
+| PayLink Management | Oversees the business and its operations | Reliable service, revenue visibility, operational reports | Payment Processing, Fees and Commissions, Reconciliation (extra) |
+| Payment Provider | Processes simulated card top-ups | Accurate, secure top-up requests and results | Accounts and Wallet |
+| Notification Providers (SMS, email, and push) | Deliver customer notifications | Reliable message delivery and clear delivery results | Notifications |
 
 
 
