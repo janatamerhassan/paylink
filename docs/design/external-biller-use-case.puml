@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+
+actor "External Biller" as ExternalBiller
+
+rectangle "PayLink System" {
+    usecase "Receive Bill Inquiry Request" as UC1
+    usecase "Return Bill Details" as UC2
+    usecase "Receive Payment Request" as UC3
+    usecase "Return Payment Result" as UC4
+    usecase "Send Asynchronous Payment Callback" as UC5
+    usecase "Provide Settlement File" as UC6
+}
+
+ExternalBiller -- UC1
+ExternalBiller -- UC2
+ExternalBiller -- UC3
+ExternalBiller -- UC4
+ExternalBiller -- UC5
+ExternalBiller -- UC6
+
+@enduml
