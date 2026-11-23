@@ -579,3 +579,39 @@ Commit: e71c6ae9c0cf3d92883d726794063217235d2a8d
 **Assistant action**
 
 Append the remaining unlogged prompts and concise answer/decision summaries from the recent PayLink functional-requirement and class-diagram conversations, while preserving the existing prompt-log content and avoiding duplicate entries.
+
+
+---
+
+## PayLink ER diagram design and repository update — November 23, 2026
+
+### 37. Review and refine the ER diagram
+
+**User prompts and decisions (summary)**
+
+The user reviewed the PayLink ER diagram and requested these changes and clarifications:
+
+- Keep the single `USER` table, but enforce that only `CUSTOMER` and `AGENT` accounts can own a wallet; Admin and Support Employee accounts must not own wallets.
+- Correct the `TRANSACTION`–`LEDGER_ENTRY` multiplicity.
+- Use the inherited `USER.user_id` for agent identity rather than introducing a separate Agent table or independent `agent_id`.
+- Keep `BILL_INQUIRY` in the ER diagram.
+- Keep `FEE_RULE` as a configuration table because fee values must be editable without redeploying.
+- Keep `PAYMENT_STATUS_HISTORY`, `BILLER_CALLBACK`, and `PAYMENT_LIMIT` as database-specific supporting entities where needed.
+
+**Final decisions**
+
+- `USER` remains the shared identity table. `WALLET.user_id` is a unique FK to `USER.user_id`, with a database trigger or equivalent constraint enforcing the CUSTOMER/AGENT-only ownership rule.
+- `TRANSACTION.customer_id` and `TRANSACTION.performed_by_agent_id` both reference `USER.user_id`; the latter is nullable and must identify an AGENT.
+- The general relationship is `TRANSACTION ||--o{ LEDGER_ENTRY`: a transaction may have zero or more ledger entries. A transaction rejected before changing a wallet balance may have none. The business rule is that every actual wallet balance change must have a corresponding ledger entry.
+- Keep `BILL_INQUIRY`, `FEE_RULE`, `PAYMENT_STATUS_HISTORY`, `BILLER_CALLBACK`, and `PAYMENT_LIMIT` in the database ER diagram; these supporting/configuration tables do not all need to appear in the domain-level class diagram.
+- Ledger entries record holds, charges, top-ups, and hold releases. Wallet balances are derived from ledger entries rather than overwritten directly.
+
+### 38. Add the ER diagram and record the prompts
+
+**User prompt**
+
+> "add erd to github and prompts to prompt-log"
+
+**Assistant action**
+
+Added the finalized PlantUML ER diagram to `docs/design/erd.puml` in `janatamerhassan/paylink` on the `main` branch, and appended this design discussion and its decisions to this prompt log.
