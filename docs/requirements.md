@@ -427,7 +427,7 @@ This document expresses the refined functional requirements as user stories with
 ### US-FR-15 — Integrate with multiple billers
 **Priority:** Must
 
-**User story:** As a customer, I want to pay through multiple billers that use different integration formats so that PayLink can support different bill-payment services.
+**User story:** As the system, I want to integrate with multiple billers using their respective integration formats and protocols so that PayLink can process bill inquiries and payments across different bill-payment services.
 
 **Acceptance criteria:**
 - **Scenario 1**
