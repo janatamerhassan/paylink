@@ -400,3 +400,44 @@ Append the previously unlogged PayLink prompts and concise assistant answer/deci
 **User name:** Lydia Ayman
 
 **Purpose:** Use this name as the author/attribution name in the PayLink prompt log where a student or author name is required. Do not change the existing prompt history or other project content solely for this attribution.
+
+
+---
+
+## PayLink payment state diagram refinements
+
+### 27. Improve the payment state diagram layout and readability
+
+**User prompts**
+
+> "why does it look different and unclean to what you gave me before"
+
+> "okay show me first"
+
+> "send me plantUml then i will confirm whether to change or not"
+
+> "okay yes"
+
+**Assistant answer and refinement summary**
+
+The user reviewed the rendered payment state diagram and pointed out that its layout looked different and less clean than the earlier version. Rather than committing another change immediately, the assistant provided the PlantUML source for review first. The user approved the revised version before it was committed.
+
+The approved refinement focused on making the diagram cleaner and easier to follow while preserving the agreed payment lifecycle:
+
+- Set the main flow to run from left to right.
+- Used orthogonal connector lines and adjusted node and rank spacing to improve alignment.
+- Applied consistent typography, rounded state corners, and subdued state borders.
+- Used distinct, restrained fills to distinguish normal processing states, successful outcomes, failure/rejection outcomes, the refunded state, and the Unknown state.
+- Kept the main transitions readable, including the routes from Sent to Biller to Completed, Failed, or Unknown, and the later confirmation paths from Unknown.
+- Added a note to Unknown showing the re-query schedule (1, 5, and 15 minutes), settlement-data check if unresolved, and the rule that funds remain held until the outcome is confirmed.
+- Used hidden links only as layout hints to encourage a more organized arrangement; they do not represent additional payment transitions.
+
+**User review and decision**
+
+The user requested a preview of the PlantUML source before approving any change. The revised diagram was approved and committed to:
+
+`docs/design/payment-state-diagram.puml`
+
+**Final decision**
+
+Accept the revised layout and styling. Keep the payment-state behavior consistent with the requirements; the refinement was primarily visual and did not introduce new payment states or business rules.
