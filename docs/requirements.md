@@ -693,7 +693,7 @@ This document expresses the refined functional requirements as user stories with
   - **When** the system records the action
   - **Then** The ledger remains the source for wallet-balance calculations; the audit log does not replace it.
 
-### US-FR-28 — View daily payment and revenue totals
+### US-FR-26 — View daily payment and revenue totals
 **Priority:** Could
 
 **User story:** As an Admin, I want to view daily payment totals, service fees, agent commissions, and failures by biller so that I can monitor PayLink's daily activity.
