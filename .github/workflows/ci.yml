@@ -2,34 +2,49 @@ name: PayLink CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paylink-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
-    name: Build, lint, test, and build Docker image
+    name: Build and test (Java 21)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
+        uses: actions/checkout@v7
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      - name: Lint changed files
-        run: git diff --check HEAD^ HEAD
+      - name: Run Maven verification
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
 
-      - name: Build application
-        run: mvn -B -DskipTests package
+  docker-build:
+    name: Build Docker image
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
-      - name: Run tests
-        run: mvn -B test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
 
       - name: Build Docker image
-        run: docker build -t paylink:ci .
+        run: docker build --tag paylink:ci .
