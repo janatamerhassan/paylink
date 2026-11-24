@@ -786,3 +786,113 @@ Inspected the test class and application configuration. The existing `@SpringBoo
 **Assistant action**
 
 Recorded the prompts from this CI failure investigation and the corresponding findings in this prompt log. The database/test configuration has intentionally not been changed; the failing test remains as-is for now.
+
+
+---
+
+## PayLink CI workflow setup and troubleshooting — November 24, 2026
+
+This section records the CI workflow setup, documentation changes, initial test failure, and the selected Phase 1 fix.
+
+### 53. Set up the CI workflow
+
+**User prompts (summary)**
+
+The user asked for the remaining CI workflow setup steps, then asked for all files needed for CI to be created in the GitHub repository.
+
+**Assistant actions and decisions (summary)**
+
+- Created the GitHub Actions workflow at `.github/workflows/ci.yml`.
+- Configured it to run on:
+  - Pushes to `main`.
+  - Pull requests targeting `main`.
+  - Manual execution through `workflow_dispatch`.
+- Added a `build-and-test` job on `ubuntu-latest` that checks out the repository, sets up Temurin Java 21 with Maven dependency caching, and runs:
+  `./mvnw --batch-mode --no-transfer-progress clean verify`.
+- Added a `docker-build` job that depends on `build-and-test`, checks out the repository, and builds the Docker image with:
+  `docker build --tag paylink:ci .`
+- Added a 15-minute timeout to both jobs, read-only repository-content permissions, and concurrency cancellation for superseded runs.
+- No GitHub Actions secrets are required for this workflow because it does not publish an image, deploy the application, or connect to a production service.
+- The Docker build runs only if Maven verification succeeds.
+
+Workflow file: `.github/workflows/ci.yml`.
+
+### 54. Correct the README's Spring Boot version
+
+**User prompt**
+
+> "yes correct the readme"
+
+This followed the observation that `pom.xml` specifies Spring Boot 4.2.0 while the README still described Spring Boot 3.x.
+
+**Assistant action**
+
+Updated `README.md` so its Spring Boot version description matches the project's `pom.xml` (Spring Boot 4.2.0). The CI documentation was also included in the README.
+
+### 55. Test the workflow and investigate the red failure
+
+**User prompts (summary)**
+
+The user asked for the next steps to test the workflow and reported that the GitHub Actions run showed a red cross.
+
+**Assistant investigation (summary)**
+
+- Reviewed the workflow and its run output.
+- The Maven test phase failed while loading the Spring Boot test application context.
+- The test used `@SpringBootTest`, which attempted to initialize the application's JPA/database infrastructure.
+- The application's datasource configuration expects `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`; the CI job did not start or connect to SQL Server.
+- Hibernate consequently could not obtain JDBC metadata to determine the SQL dialect.
+- This was a test-configuration/database dependency issue, not evidence that the Docker image build itself had failed. The Docker job was skipped because it depends on the successful Maven job.
+
+### 56. Choose a database-independent test for the current Phase 1 CI skeleton
+
+**User decision**
+
+> "okay proceed with option 1"
+
+The user selected the database-independent test approach for now and deferred SQL Server-backed integration testing to Phase 2.
+
+**Assistant action**
+
+Updated `src/test/java/com/paylink/PaylinkApplicationTests.java` on `main` so the Spring Boot context test excludes the JDBC datasource, Hibernate JPA, and JPA repository auto-configurations:
+
+```java
+package com.paylink;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest(properties = {
+        "spring.autoconfigure.exclude="
+                + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
+                + "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration,"
+                + "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration"
+})
+class PaylinkApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
+```
+
+This keeps the current smoke test independent of a running SQL Server instance. It verifies that the application context can start with those database-related auto-configurations excluded; it does **not** test database connectivity, JPA mappings, repositories, or API/database integration.
+
+### 57. Next verification steps and deferred Phase 2 work
+
+**Assistant instructions given to the user**
+
+1. Pull the latest GitHub changes into the local project:
+   `cd ~/Downloads/paylink && git pull origin main`
+2. Run the test locally:
+   `./mvnw test`
+3. Check the new GitHub Actions run at the repository's Actions page.
+4. If the local test fails, share the complete error output before making further changes.
+
+**Current status at the time of this log entry**
+
+- The updated test file was committed to `main`.
+- The new workflow run triggered by that commit had not yet been confirmed as successful.
+- The user still needs to pull the commit and run the local test, then verify the GitHub Actions result.
+- For Phase 2, add proper unit tests and SQL Server-backed integration tests for the API/database, including the required hard-case tests. The current database-independent context smoke test is only a temporary Phase 1 CI skeleton check; it is not a substitute for those tests.
