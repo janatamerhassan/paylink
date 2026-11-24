@@ -18,7 +18,6 @@ To run the project locally, install:
 - Java Development Kit (JDK) 21
 - Maven (unless using the included Maven Wrapper)
 - Docker Desktop with Docker Compose
-- A SQL Server client such as Azure Data Studio, for initial database creation
 
 On Apple Silicon Macs, the SQL Server container is configured to run the AMD64 image through Docker emulation. This may be slower than running a native ARM64 image.
 
@@ -31,50 +30,29 @@ On Apple Silicon Macs, the SQL Server container is configured to run the AMD64 i
    cd paylink
    ```
 
-2. Create your local environment file by copying the example:
+2. Create your local environment file:
 
    ```bash
    cp .env.example .env
    ```
 
-   Edit `.env` and replace the placeholder values with a strong SQL Server password. The `MSSQL_SA_PASSWORD` and `DB_PASSWORD` values must match.
+   Edit `.env` and replace the placeholder `MSSQL_SA_PASSWORD` with a strong password that satisfies SQL Server's password policy. Do not commit or share your real `.env` file.
 
-   **Do not commit or share your real `.env` file.** It is intended for local development only.
-
-3. Start SQL Server:
-
-   ```bash
-   docker compose up -d sqlserver
-   ```
-
-4. Wait until SQL Server is ready. Check its status and logs:
-
-   ```bash
-   docker compose ps
-   docker compose logs -f sqlserver
-   ```
-
-5. Create the application database once. Connect to `localhost,1433` using SQL Login, username `sa`, and the password configured in `.env`. Execute:
-
-   ```sql
-   CREATE DATABASE PayLinkDB;
-   ```
-
-   The SQL Server container does not create `PayLinkDB` automatically. If the database already exists, do not create it again.
-
-6. Build and start the application and database services:
+3. Build and start the application and database:
 
    ```bash
    docker compose up --build -d
    ```
 
-7. Check the containers:
+   Docker Compose waits for SQL Server, creates `PayLinkDB` automatically if it does not exist, and then starts the application. You do not need to create the database manually.
+
+4. Check the containers:
 
    ```bash
    docker compose ps
    ```
 
-8. Check the application health endpoint:
+5. Check the application health endpoint:
 
    [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
 
@@ -98,12 +76,12 @@ If the Maven Wrapper is available in your checkout, you can use:
 
 ## Continuous integration
 
-GitHub Actions runs the CI workflow on pushes to `main`, pull requests targeting `main`, and manual dispatches.
+GitHub Actions runs the CI workflow on every push, pull requests targeting `main`, and manual dispatches.
 
 The workflow:
 
 1. Checks out the repository and configures Java 21 (Eclipse Temurin).
-2. Runs `./mvnw --batch-mode --no-transfer-progress clean verify` to compile the project and run the Maven verification lifecycle.
+2. Runs Checkstyle linting and `./mvnw --batch-mode --no-transfer-progress clean verify` to compile the project and run the tests.
 3. Builds the Docker image with `docker build --tag paylink:ci .` after the Maven job succeeds.
 
 To view the result, open the repository's **Actions** tab and select **PayLink CI**.
