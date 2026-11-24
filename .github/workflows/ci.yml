@@ -2,8 +2,6 @@ name: PayLink CI
 
 on:
   push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
@@ -18,7 +16,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Build and test (Java 21)
+    name: Build, lint and test (Java 21)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -33,6 +31,9 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Run Checkstyle
+        run: ./mvnw --batch-mode --no-transfer-progress checkstyle:check
+
       - name: Run Maven verification
         run: ./mvnw --batch-mode --no-transfer-progress clean verify
 
@@ -45,6 +46,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Validate Docker Compose configuration
+        run: MSSQL_SA_PASSWORD='PayLinkCiPassword123!' docker compose config --quiet
 
       - name: Build Docker image
         run: docker build --tag paylink:ci .
