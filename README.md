@@ -5,11 +5,11 @@ PayLink is a bill-payment and digital-wallet backend built with Java and Spring 
 ## Technology stack
 
 - **Language:** Java 21
-- **Framework:** Spring Boot 3.x
+- **Framework:** Spring Boot 4.2.0
 - **Build tool:** Maven
 - **Database:** Microsoft SQL Server 2022
 - **Containerization:** Docker and Docker Compose
-- **CI:** GitHub Actions (CI skeleton is being prepared)
+- **CI:** GitHub Actions
 
 ## Prerequisites
 
@@ -96,9 +96,17 @@ If the Maven Wrapper is available in your checkout, you can use:
 ./mvnw -B verify
 ```
 
-## CI
+## Continuous integration
 
-The intended GitHub Actions CI skeleton will verify the Maven project using Java 21 and build the Docker image. The workflow should run for pushes to the main branch and pull requests targeting main. Check the **Actions** tab for workflow results once the workflow has been added.
+GitHub Actions runs the CI workflow on pushes to `main`, pull requests targeting `main`, and manual dispatches.
+
+The workflow:
+
+1. Checks out the repository and configures Java 21 (Eclipse Temurin).
+2. Runs `./mvnw --batch-mode --no-transfer-progress clean verify` to compile the project and run the Maven verification lifecycle.
+3. Builds the Docker image with `docker build --tag paylink:ci .` after the Maven job succeeds.
+
+To view the result, open the repository's **Actions** tab and select **PayLink CI**.
 
 ## Project documentation and design
 
