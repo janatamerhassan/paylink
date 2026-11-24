@@ -1,7 +1,6 @@
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: paylink-sqlserver
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
@@ -24,7 +23,6 @@ services:
 
   db-init:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: paylink-db-init
     platform: linux/amd64
     entrypoint: ["/bin/bash", "-c"]
     command: |
@@ -52,7 +50,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: paylink-app
     ports:
       - "8080:8080"
     environment:
