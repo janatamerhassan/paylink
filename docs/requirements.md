@@ -2,6 +2,10 @@
 
 This document expresses the refined functional requirements as user stories with acceptance criteria.
 
+## Problem Summary
+
+PayLink is a digital bill-payment and digital-wallet platform designed to simplify the process of paying everyday bills and services, such as electricity, water and internet. The platform allows customers to manage their wallets, make payments, track transactions and view transaction history, while also supporting agents who assist customers with payments. It aims to make the payment process more accessible, reliable, and transparent by ensuring accurate transaction records, appropriate fees and payment limits, and clear handling of different payment outcomes.
+
 ## Stakeholders
 
 | Stakeholder | Role | What they need | Related modules |
