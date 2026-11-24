@@ -47,5 +47,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Validate Docker Compose configuration
+        run: MSSQL_SA_PASSWORD='PayLinkCiPassword123!' docker compose config --quiet
+
       - name: Build Docker image
         run: docker build --tag paylink:ci .
