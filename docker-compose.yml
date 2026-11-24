@@ -27,19 +27,19 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
-      set -e
-      SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
-      for attempt in {1..60}; do
-        if "$$SQLCMD" -C -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; then
-          "$$SQLCMD" -b -C -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -Q "IF DB_ID(N'PayLinkDB') IS NULL CREATE DATABASE [PayLinkDB];"
-          echo "PayLinkDB is ready."
-          exit 0
-        fi
-        echo "Waiting for SQL Server (attempt $$attempt/60)..."
-        sleep 5
-      done
-      echo "SQL Server did not become ready in time."
-      exit 1
+        set -e
+        SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
+        for attempt in {1..60}; do
+          if "$SQLCMD" -C -S sqlserver -U sa -P "$MSSQL_SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; then
+            "$SQLCMD" -b -C -S sqlserver -U sa -P "$MSSQL_SA_PASSWORD" -Q "IF DB_ID(N'PayLinkDB') IS NULL CREATE DATABASE [PayLinkDB];"
+            echo "PayLinkDB is ready."
+            exit 0
+          fi
+          echo "Waiting for SQL Server (attempt $attempt/60)..."
+          sleep 5
+        done
+        echo "SQL Server did not become ready in time."
+        exit 1
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     depends_on:
