@@ -1,0 +1,344 @@
+@startuml
+title PayLink - Entity Relationship Diagram
+
+hide circle
+skinparam linetype ortho
+
+skinparam entity {
+    BorderColor #444444
+    BackgroundColor white
+}
+
+' ==========================================
+' USER AND WALLET
+' ==========================================
+
+entity "USER" as User {
+    * user_id : BIGINT <<PK>>
+    --
+    phone_number : VARCHAR <<UNIQUE>>
+    email : VARCHAR <<UNIQUE>>
+    password_hash : VARCHAR
+    role : VARCHAR
+    account_level : VARCHAR
+    account_status : VARCHAR
+    is_verified : BOOLEAN
+    created_at : TIMESTAMP
+}
+
+entity "WALLET" as Wallet {
+    * wallet_id : BIGINT <<PK>>
+    --
+    user_id : BIGINT <<FK, UNIQUE>>
+    currency : VARCHAR
+    created_at : TIMESTAMP
+}
+
+note right of Wallet
+  WALLET OWNERSHIP CONSTRAINT:
+
+  Only USER accounts with role CUSTOMER
+  or AGENT are allowed to own wallets.
+
+  Admin and SupportEmployee accounts
+  cannot own wallets.
+
+  Enforce this rule using a database
+  trigger or equivalent database constraint.
+
+  The UNIQUE constraint ensures that
+  each user can own at most one wallet.
+end note
+
+' ==========================================
+' TRANSACTIONS AND LEDGER
+' ==========================================
+
+entity "TRANSACTION" as Transaction {
+    * transaction_id : BIGINT <<PK>>
+    --
+    customer_id : BIGINT <<FK>>
+    performed_by_agent_id : BIGINT <<FK, NULL>>
+    amount : DECIMAL
+    transaction_type : VARCHAR
+    status : VARCHAR
+    created_at : TIMESTAMP
+}
+
+note right of Transaction
+  USER REFERENCES:
+
+  customer_id references USER.user_id
+  and must identify a CUSTOMER.
+
+  performed_by_agent_id references
+  USER.user_id and must identify an AGENT.
+
+  Agent identity uses the inherited
+  USER.user_id; no separate agent_id
+  is required.
+end note
+
+entity "LEDGER_ENTRY" as LedgerEntry {
+    * entry_id : BIGINT <<PK>>
+    --
+    wallet_id : BIGINT <<FK>>
+    transaction_id : BIGINT <<FK>>
+    operation_type : VARCHAR
+    operation_reference : VARCHAR
+    entry_type : VARCHAR
+    amount : DECIMAL
+    balance_category : VARCHAR
+    created_at : TIMESTAMP
+}
+
+note bottom of LedgerEntry
+  LEDGER BUSINESS RULE:
+
+  Every actual wallet balance change
+  must create a corresponding ledger entry.
+
+  A transaction may have zero ledger entries
+  if it is rejected before any wallet
+  balance change occurs.
+
+  Holds, charges, top-ups and hold releases
+  must all be recorded in the ledger.
+
+  Wallet balances are computed from ledger
+  entries and must never be overwritten directly.
+end note
+
+' ==========================================
+' PAYMENT
+' ==========================================
+
+entity "PAYMENT" as Payment {
+    * transaction_id : BIGINT <<PK, FK>>
+    --
+    inquiry_id : BIGINT <<FK>>
+    wallet_id : BIGINT <<FK>>
+    service_id : BIGINT <<FK>>
+    biller_id : BIGINT <<FK>>
+    idempotency_key : VARCHAR <<UNIQUE>>
+    bill_amount : DECIMAL
+    service_fee : DECIMAL
+    commission_amount : DECIMAL
+    biller_reference : VARCHAR
+    updated_at : TIMESTAMP
+}
+
+entity "WALLET_TOP_UP" as TopUp {
+    * transaction_id : BIGINT <<PK, FK>>
+    --
+    wallet_id : BIGINT <<FK>>
+    method : VARCHAR
+    reference : VARCHAR
+}
+
+entity "REFUND" as Refund {
+    * transaction_id : BIGINT <<PK, FK>>
+    --
+    payment_transaction_id : BIGINT <<FK, UNIQUE>>
+    refund_reason : VARCHAR
+}
+
+' ==========================================
+' BILLERS AND SERVICES
+' ==========================================
+
+entity "BILLER" as Biller {
+    * biller_id : BIGINT <<PK>>
+    --
+    name : VARCHAR
+    integration_type : VARCHAR
+    configuration : TEXT
+    status : VARCHAR
+}
+
+entity "SERVICE" as Service {
+    * service_id : BIGINT <<PK>>
+    --
+    biller_id : BIGINT <<FK>>
+    name : VARCHAR
+    category : VARCHAR
+    status : VARCHAR
+}
+
+entity "SERVICE_INPUT_FIELD" as InputField {
+    * field_id : BIGINT <<PK>>
+    --
+    service_id : BIGINT <<FK>>
+    field_name : VARCHAR
+    field_type : VARCHAR
+    is_required : BOOLEAN
+}
+
+' ==========================================
+' BILL INQUIRY
+' ==========================================
+
+entity "BILL_INQUIRY" as Inquiry {
+    * inquiry_id : BIGINT <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    service_id : BIGINT <<FK>>
+    input_data : JSON
+    bill_amount : DECIMAL
+    service_fee : DECIMAL
+    total_amount : DECIMAL
+    created_at : TIMESTAMP
+}
+
+' ==========================================
+' PAYMENT SUPPORT TABLES
+' ==========================================
+
+entity "PAYMENT_STATUS_HISTORY" as PaymentHistory {
+    * history_id : BIGINT <<PK>>
+    --
+    payment_transaction_id : BIGINT <<FK>>
+    previous_status : VARCHAR
+    new_status : VARCHAR
+    changed_at : TIMESTAMP
+}
+
+entity "BILLER_CALLBACK" as Callback {
+    * callback_id : BIGINT <<PK>>
+    --
+    payment_transaction_id : BIGINT <<FK>>
+    callback_reference : VARCHAR <<UNIQUE>>
+    payload : TEXT
+    received_at : TIMESTAMP
+    processed_at : TIMESTAMP
+}
+
+' ==========================================
+' FEE CONFIGURATION
+' ==========================================
+
+entity "FEE_RULE" as FeeRule {
+    * fee_rule_id : BIGINT <<PK>>
+    --
+    service_category : VARCHAR
+    fee_type : VARCHAR
+    fee_value : DECIMAL
+    minimum_fee : DECIMAL
+    is_active : BOOLEAN
+}
+
+note right of FeeRule
+  FEE CONFIGURATION:
+
+  Fee rules are stored as configuration
+  so admins can edit fee values without
+  redeploying the application.
+end note
+
+' ==========================================
+' PROMOTION AND PAYMENT LIMITS
+' ==========================================
+
+entity "PROMOTION" as Promotion {
+    * promotion_id : BIGINT <<PK>>
+    --
+    biller_id : BIGINT <<FK>>
+    start_date : DATE
+    end_date : DATE
+    status : VARCHAR
+}
+
+entity "PAYMENT_LIMIT" as PaymentLimit {
+    * limit_id : BIGINT <<PK>>
+    --
+    account_level : VARCHAR
+    minimum_payment : DECIMAL
+    maximum_payment : DECIMAL
+    daily_limit : DECIMAL
+}
+
+' ==========================================
+' AUDIT AND NOTIFICATION
+' ==========================================
+
+entity "AUDIT_LOG" as AuditLog {
+    * audit_id : BIGINT <<PK>>
+    --
+    actor_id : BIGINT <<FK, NULL>>
+    action : VARCHAR
+    reason : VARCHAR
+    operation_reference : VARCHAR
+    created_at : TIMESTAMP
+}
+
+entity "NOTIFICATION" as Notification {
+    * notification_id : BIGINT <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    payment_transaction_id : BIGINT <<FK, NULL>>
+    channel : VARCHAR
+    message : TEXT
+    status : VARCHAR
+    retry_count : INT
+    created_at : TIMESTAMP
+}
+
+' ==========================================
+' RELATIONSHIPS
+' ==========================================
+
+' A user can own at most one wallet.
+' Only CUSTOMER and AGENT roles may own wallets.
+User ||--o| Wallet : owns
+
+' A wallet records its money movements.
+Wallet ||--o{ LedgerEntry : records
+
+' A transaction may produce zero or more ledger entries.
+' A rejected transaction before a wallet balance change
+' does not need a ledger entry.
+' Every actual wallet balance change must be recorded.
+Transaction ||--o{ LedgerEntry : produces
+
+' Transaction subtypes
+Transaction ||--o| Payment : payment_details
+Transaction ||--o| TopUp : top_up_details
+Transaction ||--o| Refund : refund_details
+
+' Transaction ownership and agent processing
+User ||--o{ Transaction : customer_transactions
+User |o--o{ Transaction : performed_by_agent
+
+' Biller catalog
+Biller ||--o{ Service : offers
+Service ||--o{ InputField : requires
+
+' Bill inquiry
+User ||--o{ Inquiry : submits
+Service ||--o{ Inquiry : receives
+Inquiry ||--o| Payment : may_create
+
+' Payment relationships
+Wallet ||--o{ Payment : pays_from
+Service ||--o{ Payment : used_for
+Biller ||--o{ Payment : receives
+
+' Payment support and tracking
+Payment ||--o{ PaymentHistory : has
+Payment ||--o{ Callback : receives
+Payment ||--o| Refund : may_be_refunded_by
+
+' Wallet top-up
+Wallet ||--o{ TopUp : receives
+
+' Promotions
+Biller ||--o{ Promotion : has
+
+' Audit
+User |o--o{ AuditLog : performs
+
+' Notifications
+User ||--o{ Notification : receives
+Payment |o--o{ Notification : triggers
+
+@enduml

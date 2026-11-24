@@ -1,0 +1,209 @@
+@startuml
+title PayLink - Domain-Level Class Diagram
+
+top to bottom direction
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 75
+skinparam ranksep 90
+skinparam ArrowThickness 1.5
+skinparam ArrowColor #444444
+
+skinparam package {
+    BorderColor #B8B8B8
+    BorderThickness 1
+    BackgroundColor transparent
+    FontColor #555555
+}
+
+skinparam class {
+    BorderThickness 1.5
+    BackgroundColor white
+}
+
+' =========================
+' Users
+' =========================
+
+package "Users" {
+    abstract class User {
+        userId
+        phoneNumber
+        email
+        password
+        accountStatus
+    }
+
+    class Customer {
+        verificationLevel
+    }
+
+    class Agent {
+        agentId
+    }
+
+    class Admin
+    class SupportEmployee
+
+    User <|-- Customer
+    User <|-- Agent
+    User <|-- Admin
+    User <|-- SupportEmployee
+}
+
+' =========================
+' Wallet and Ledger
+' =========================
+
+package "Wallet and Ledger" {
+    class Wallet {
+        walletId
+        /availableBalance : Decimal
+        /heldBalance : Decimal
+    }
+
+    class LedgerEntry {
+        entryId
+        operationReference
+        entryType
+        amount : Decimal
+        balanceCategory
+        createdAt
+    }
+}
+
+' =========================
+' Transactions
+' =========================
+
+package "Transactions" {
+    abstract class Transaction {
+        transactionId
+        amount : Decimal
+        transactionType
+        createdAt
+        status
+    }
+
+    class Payment {
+        paymentReference
+        idempotencyKey
+        billAmount : Decimal
+        serviceFee : Decimal
+        totalAmount : Decimal
+        commissionAmount : Decimal
+    }
+
+    class WalletTopUp {
+        topUpMethod
+    }
+
+    class Refund {
+        refundReason
+    }
+
+    Transaction <|-- Payment
+    Transaction <|-- WalletTopUp
+    Transaction <|-- Refund
+}
+
+' =========================
+' Billers and Services
+' =========================
+
+package "Billers and Services" {
+    class Biller {
+        billerId
+        name
+        status
+    }
+
+    class Service {
+        serviceId
+        name
+        category
+        requiredInputFields
+        status
+    }
+}
+
+' =========================
+' Promotions
+' =========================
+
+package "Promotions" {
+    class Promotion {
+        promotionId
+        startDate
+        endDate
+        status
+    }
+}
+
+' =========================
+' Notifications
+' =========================
+
+package "Notifications" {
+    class Notification {
+        notificationId
+        channel
+        message
+        deliveryStatus
+        retryCount
+        createdAt
+    }
+}
+
+' =========================
+' Audit
+' =========================
+
+package "Audit" {
+    class AuditLog {
+        auditId
+        actorReference
+        action
+        reason
+        operationReference
+        timestamp
+    }
+}
+
+' =========================
+' Associations
+' =========================
+
+Customer "1" -down- "1" Wallet : owns
+Agent "1" -down- "1" Wallet : owns
+
+Wallet "1" -down- "0..*" LedgerEntry : records
+
+Customer "1" -down- "0..*" Transaction : owns
+Agent "0..1" -right- "0..*" Transaction : performs
+
+Transaction "1" -right- "1..*" LedgerEntry : produces
+
+Biller "1" -down- "1..*" Service : provides
+Service "1" -down- "0..*" Payment : used for
+Biller "1" -right- "0..*" Payment : receives
+
+Biller "1" -down- "0..*" Promotion : has
+
+Payment "1" -down- "0..*" Notification : generates
+Customer "1" -right- "0..*" Notification : receives
+
+User "1" -down- "0..*" AuditLog : performs
+
+' =========================
+' Layout hints
+' =========================
+
+Customer -[hidden]right- Agent
+Admin -[hidden]right- SupportEmployee
+Wallet -[hidden]right- Transaction
+Biller -[hidden]right- Promotion
+Service -[hidden]right- Notification
+
+@enduml

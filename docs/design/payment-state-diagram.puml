@@ -1,0 +1,71 @@
+@startuml
+title PayLink - Payment State Diagram
+
+left to right direction
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam state {
+    FontName Arial
+    FontSize 14
+    BorderColor #8295A8
+    FontColor #263445
+    RoundCorner 12
+}
+
+' State definitions and colors
+state "Initiated" as Initiated #F0F4F8
+state "Funds Held" as FundsHeld #F0F4F8
+state "Sent to Biller" as SentToBiller #F0F4F8
+
+state "Completed" as Completed #D1FAE5
+state "Failed" as Failed #FEE2E2
+state "Rejected" as Rejected #FEE2E2
+state "Refunded" as Refunded #DBEAFE
+state "Unknown" as Unknown #FEF3C7
+
+' Main payment flow
+[*] --> Initiated
+Initiated -right-> FundsHeld : Checks pass\nSufficient funds
+FundsHeld -right-> SentToBiller : Request sent
+
+' Successful payment
+SentToBiller -up-> Completed : Biller confirms
+Unknown -left-> Completed : Later confirmation\nSuccessful
+Completed --> [*]
+
+' Failed payment and refund
+SentToBiller -right-> Failed : Biller refuses
+Unknown -right-> Failed : Later confirmation\nUnsuccessful
+Failed -right-> Refunded : Release held funds
+Failed --> [*]
+Refunded --> [*]
+
+' Rejected payment
+Initiated -down-> Rejected : Checks fail\nInsufficient funds
+Rejected --> [*]
+
+' Timeout
+SentToBiller -down-> Unknown : Timeout
+
+note bottom of Unknown
+    Re-query after:
+    - 1 minute
+    - 5 minutes
+    - 15 minutes
+
+    If still unresolved, check
+    settlement data.
+
+    Funds remain held until
+    the outcome is confirmed.
+end note
+
+' Hidden links to encourage alignment
+Initiated -[hidden]down-> Rejected
+Completed -[hidden]right-> Failed
+Failed -[hidden]down-> Refunded
+
+@enduml

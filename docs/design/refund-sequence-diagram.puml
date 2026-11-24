@@ -1,0 +1,53 @@
+@startuml
+title PayLink - Refund a Failed Payment Sequence Diagram
+
+autonumber
+
+actor Customer
+participant "PayLink System" as System
+participant Payment
+participant Wallet
+participant Refund
+participant LedgerEntry
+participant Notification
+
+== Confirm Payment Failure ==
+
+System -> Payment: getPaymentDetails(paymentReference)
+Payment --> System: paymentDetails
+
+System -> Payment: verifyFailureStatus()
+Payment --> System: status(FAILED)
+
+== Process Refund ==
+
+System -> System: checkRefundEligibility()
+
+alt Payment is eligible for refund
+
+    System -> Refund: createRefund(paymentReference, amount, reason)
+    Refund --> System: refundCreated(PENDING)
+
+    System -> Wallet: releaseHeldAmount(totalAmount)
+    Wallet -> LedgerEntry: createRefundEntry(amount, operationReference)
+    LedgerEntry --> Wallet: refundEntryRecorded
+    Wallet --> System: fundsReleased
+
+    System -> Refund: updateStatus(COMPLETED)
+    Refund --> System: refundCompleted
+
+    System -> Payment: updateStatus(REFUNDED)
+    Payment --> System: paymentUpdated
+
+    System -> Notification: createNotification()
+    Notification --> System: notificationCreated
+    Notification -> Customer: sendRefundNotification()
+    System --> Customer: displayRefundConfirmation()
+
+else Payment is not eligible for refund
+
+    System --> Customer: displayRefundError()
+
+end
+
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+
+actor Agent
+
+rectangle "PayLink System" {
+    usecase "Log In" as UC1
+    usecase "View Wallet Balance" as UC2
+    usecase "View Transaction History" as UC3
+    usecase "Top Up Customer Wallet with Cash" as UC4
+    usecase "Pay Bill on Behalf of Customer" as UC5
+    usecase "Receive Agent Commission" as UC6
+}
+
+Agent -- UC1
+Agent -- UC2
+Agent -- UC3
+Agent -- UC4
+Agent -- UC5
+Agent -- UC6
+
+UC5 ..> UC6 : <<extend>>
+
+@enduml
