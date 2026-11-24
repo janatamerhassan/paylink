@@ -942,251 +942,122 @@ The initial AI interpretation extended the three-retry rule to push notification
 
 It explicitly restricted the requirements to what the brief states and identified the unsupported extension to remove. It also requested the required Given/When/Then acceptance-criteria format, making the resulting requirements easier to verify.
 
-### Further examples of iterative refinement from the PayLink conversations
+### Additional examples based on explicit user decisions
 
-The following examples document additional points in the project conversations where the user evaluated an answer, identified a mismatch or unnecessary assumption, and gave a more precise instruction. They follow the Lab 2 approach: identify the issue in the first response, record the refinement, and state the observable improvement. Exact wording is quoted only when it was available in the conversation; otherwise, the prompt is identified as a summary.
+The examples below are limited to cases where the user explicitly corrected the proposed requirements/design or made a clear decision that changed the deliverable. Routine requests, implementation instructions, troubleshooting steps, and tasks that did not record a substantive decision have been excluded.
 
-### Example 3 — Use the assignment PDF as the source for FR-1 (November 21, 2026)
-
-**Initial issue**
-
-The assistant misunderstood the user's correction about FR-01 and treated it as a repository lookup issue rather than a request to extract the requirement from the assignment PDF.
-
-**User refinement**
-
-> "no from the pdf"
-
-**Refined result**
-
-The requirement was extracted from the PDF, rewritten as a customer user story with Given/When/Then acceptance criteria, assigned Must priority, and added to the requirements document and prompt log.
-
-**Observed improvement**
-
-The source of truth was made explicit. The resulting requirement was grounded in the assignment brief instead of an unsupported repository assumption.
-
-### Example 4 — Change actor names without replacing the refined requirements (November 23, 2026)
+### Example 3 — Preserve refined requirements while aligning actor names
 
 **Initial issue**
 
-The assistant's proposed update risked replacing the refined requirements and use cases with the versions or wording from the PDF, although the user only wanted actor terminology aligned.
+The proposed update risked replacing the refined requirements and use cases with the versions from the assignment PDF, although the requested change was only to align actor names.
 
-**User refinement**
+**User correction**
 
 > "only change the actor names to follow the pdf but the requirements and use cases remains from the refined not from the pdf"
 
-**Refined result**
+**Decision and corrected result**
 
-Actor names were aligned with the PDF while the refined requirements and use cases were preserved.
+Use the actor names from the PDF, but retain the team's refined requirements and use cases.
 
-**Observed improvement**
+**Improvement**
 
-The change was limited to the requested scope. Existing refinements were not lost during a terminology correction.
+The scope of the change was explicit, preventing previously agreed refinements from being overwritten.
 
-### Example 5 — Remove Notification Provider as an external actor (November 23, 2026)
-
-**Initial issue**
-
-The assistant treated Notification Provider as a separate external actor and expanded the notification use cases around delivery, status, retries, and undelivered notifications.
-
-**User refinement**
-
-The user challenged whether Notification Provider was actually required or mentioned in the PDF, then clarified that the notification functionality should remain internal to PayLink rather than being represented as an external actor.
-
-**Refined result**
-
-The external Notification Provider actor was removed. The notification functionality/use case remained within PayLink, with the Customer receiving payment notifications.
-
-**Observed improvement**
-
-The diagram no longer introduced an external actor or extra use cases that were not supported by the brief.
-
-### Example 6 — Remove Reconciliation as a separate module, but retain it in Unknown-payment handling (November 23, 2026)
+### Example 4 — Remove Reconciliation as a separate module, but retain it in Unknown-payment handling
 
 **Initial issue**
 
-The design treated Reconciliation as a standalone module with its own user stories, Operations User actor, and diagram.
+Reconciliation had been represented as a standalone module with its own user stories, Operations User actor, and diagram.
 
-**User refinements**
+**User decisions**
 
 > "remove the reconcilation module with its user stories including the operations user actor and its diagram"
 
 > "remove it as a seperate module but leave it as a step for unknow payments"
 
-**Refined result**
+**Decision and corrected result**
 
-The standalone module, related user story, Operations User actor, and separate diagram were removed. Settlement-file reconciliation remained as an internal step in the handling of Unknown payments.
+Remove the standalone Reconciliation module, its user stories, Operations User actor, and separate diagram. Keep settlement-file reconciliation as an internal step when resolving Unknown payments.
 
-**Observed improvement**
+**Improvement**
 
-The design retained the necessary payment-resolution behavior without expanding the system into an unsupported standalone module.
+The design retained the required Unknown-payment resolution behavior without treating Reconciliation as a separate system module.
 
-### Example 7 — Write FR-15 as a system-oriented story (November 23, 2026)
+### Example 5 — Make FR-15 a system-oriented user story
 
 **Initial issue**
 
-FR-15 described support for multiple biller formats, which did not naturally express a customer's goal.
+FR-15 described the system's ability to support different biller formats, which did not represent a customer goal.
 
-**User refinement**
+**User correction**
 
 > "FR-15: it says the system should support different biller formats it doesnt relate to the customer as a user story so modify it in requirements.md to match the pdf"
 
-**Refined result**
+**Decision and corrected result**
 
-FR-15 was rewritten as a system-oriented user story describing PayLink's integration with multiple billers and their respective formats and protocols. Its acceptance criteria and priority were retained.
+Rewrite FR-15 from the system's perspective to describe PayLink integrating with multiple billers using their respective formats and protocols. Retain the requirement's acceptance criteria and priority.
 
-**Observed improvement**
+**Improvement**
 
-The story's actor and goal matched the system-level nature of the requirement instead of forcing it into a customer perspective.
+The story now reflects the system-level responsibility instead of assigning it an unsuitable customer perspective.
 
-### Example 8 — Keep External Biller as a diagram actor, not a user-story author (November 23, 2026)
+### Example 6 — Do not create an External Biller user story
 
-**Initial issue**
-
-The assistant's explanation risked treating every use-case actor as someone who must have a separate user story.
-
-**User refinement**
+**Initial question and decision**
 
 > "from the pdf, do i need to write external biller user story?"
 
-The user then confirmed the distinction:
+The user clarified the intended distinction:
 
 > "no user stories for external biller but have it as a use case diagram right"
 
-**Refined result**
+**Decision and corrected result**
 
-No separate user story was added for External Biller. External Biller remained an actor in the use-case diagram.
+Do not create a separate user story for External Biller. Keep External Biller as an actor in the use-case diagram.
 
-**Observed improvement**
+**Improvement**
 
-The requirements pack distinguished between an actor shown in a use-case diagram and a stakeholder/user story that expresses a goal. This avoided adding a story not required by the brief.
+The deliverables distinguish between an actor in a use-case diagram and a stakeholder for whom a user story is written.
 
-### Example 9 — Refine the ER diagram against the agreed domain rules (November 23, 2026)
+### Example 7 — Apply the user's explicit ER-diagram decisions
 
 **Initial issue**
 
-The initial ER design needed further constraints and corrections to align with the agreed domain model and wallet rules.
+The ER diagram needed corrections to reflect the user's chosen data model and business constraints.
 
-**User refinements (recorded as a summary)**
+**User decisions (recorded from the ER-diagram review)**
 
-The user reviewed the ER diagram and specified that:
+- Keep one shared USER table; do not add a separate Agent table.
 - Only Customer and Agent accounts may own wallets; Admin and Support Employee accounts may not.
-- The Transaction–LedgerEntry multiplicity needed correction.
-- Agent identity should reuse the inherited User ID rather than introduce a separate Agent table or independent agent ID.
-- BILL_INQUIRY should remain in the ER diagram.
-- FEE_RULE should remain as configuration so fee values can be changed without redeployment.
-- PAYMENT_STATUS_HISTORY, BILLER_CALLBACK, and PAYMENT_LIMIT should remain as database-supporting entities where needed.
+- Use USER.user_id for agent identity.
+- Keep BILL_INQUIRY and FEE_RULE in the ER diagram.
+- Keep PAYMENT_STATUS_HISTORY, BILLER_CALLBACK, and PAYMENT_LIMIT as supporting database entities.
+- Correct the Transaction–LedgerEntry multiplicity: a transaction may have zero or more ledger entries, while every actual wallet-balance change must have a ledger entry.
 
-**Refined result**
+**Decision and corrected result**
 
-The ER diagram retained a shared USER table; WALLET references USER with a uniqueness constraint and a Customer/Agent ownership rule. Transaction references the customer and, when applicable, the performing agent through USER. A transaction can have zero or more ledger entries, while every actual wallet-balance change must have a corresponding ledger entry. The selected supporting/configuration entities were retained in the ER diagram.
+The ER diagram was updated to reflect these choices, including the Customer/Agent-only wallet ownership rule and the shared USER identity.
 
-**Observed improvement**
+**Improvement**
 
-The ER diagram represented the financial and identity constraints more accurately and distinguished database-supporting entities from the smaller domain-level class model.
+The ER model now records the user's explicit decisions about identity, wallet ownership, ledger movements, and supporting entities rather than introducing a separate Agent entity or omitting selected database entities.
 
-### Example 10 — Make the bill-payment sequence diagram respect the class diagram (November 23, 2026)
+### Example 8 — Define NFR-2 using successfully completed payments
 
-**Initial issue**
+**Initial ambiguity**
 
-A sequence diagram can introduce participants or operations that do not match the agreed domain model, even if the payment flow looks plausible.
+The target of 100 payments per second could have been interpreted as incoming payment requests rather than completed payments.
 
-**User refinement**
+**User decision (recorded from the NFR-2 clarification)**
 
-> "design sequence diagram for pay a bill respect the class diagram"
+The user specified that the performance target should measure successfully completed payments, not merely incoming requests, and that mock billers should be used for controlled testing.
 
-**Refined result**
+**Decision and corrected result**
 
-The bill-payment sequence was designed around the agreed classes and interactions. The user then asked whether the PlantUML syntax was compatible and requested the complete source, followed by Mermaid syntax for the same sequence.
+The target is 100 successfully completed payments per second for 60 consecutive seconds. A payment counts only when the biller confirms success and PayLink moves it to Completed. Mock billers provide controlled, repeatable responses.
 
-**Observed improvement**
+**Improvement**
 
-The sequence was treated as a representation of the existing design rather than an independent design that could silently introduce inconsistent classes or responsibilities. The requested source format was also made explicit.
+The NFR measures completed business outcomes, making the performance target unambiguous and testable.
 
-### Example 11 — Define the performance target by completed payments, not just incoming requests (November 22–23, 2026)
-
-**Initial issue**
-
-The NFR target of 100 payments per second could be interpreted as 100 requests received per second, which would not prove that PayLink successfully processed those payments.
-
-**User refinement (recorded as a summary)**
-
-The user asked what should count toward the NFR-2 target and how mock billers should be used in the performance test.
-
-**Refined result**
-
-The agreed target became 100 successfully completed payments per second for 60 consecutive seconds. A payment counts only when the biller confirms success and PayLink moves it to Completed. Mock billers provide controlled, repeatable external responses.
-
-**Observed improvement**
-
-The performance requirement became measurable against completed business outcomes rather than request throughput alone.
-
-### Example 12 — Test Docker from a clean clone and verify dependency downloads (November 24, 2026)
-
-**Initial issue**
-
-A basic instruction to run the existing local application would not prove that a teammate could clone the repository, download the required dependencies, build the image, and start the application independently.
-
-**User refinement (recorded as a summary)**
-
-The user asked for a teammate to verify that the application works from a clean clone using Docker build/run commands and downloads all dependencies.
-
-**Refined result**
-
-The verification procedure used a fresh clone, copied `.env.example` to `.env`, and ran `docker compose up --build -d`. To force a fresh dependency download during the image build, the user was given `docker compose build --no-cache app`. The procedure also checked container status, application logs, and the health endpoint.
-
-**Observed improvement**
-
-The test became a reproducible teammate/onboarding check rather than a test that depended on the user's existing local images, cached dependencies, or environment.
-
-### Example 13 — Choose a database-independent test for the Phase 1 CI skeleton (November 24, 2026)
-
-**Initial issue**
-
-The first CI test attempted to start the full Spring Boot context with database/JPA configuration, but the CI environment did not provide a SQL Server connection. The test failed while Hibernate tried to determine the SQL dialect.
-
-**User refinement**
-
-> "okay proceed with option 1"
-
-This followed the explanation of the alternatives and the recommendation to use a database-independent smoke test for the current Phase 1 pipeline.
-
-**Refined result**
-
-The test was changed to exclude JDBC datasource, Hibernate JPA, and JPA repository auto-configuration. The test now checks that the application context starts without requiring SQL Server.
-
-**Observed improvement**
-
-The Phase 1 CI check no longer depends on a running SQL Server instance. Its scope is explicitly limited: it is a context smoke test, not proof of database connectivity or repository/API integration.
-
-### Example 14 — Correct the README to match the actual Spring Boot version (November 24, 2026)
-
-**Initial issue**
-
-The README described Spring Boot 3.x while the project's `pom.xml` specified Spring Boot 4.2.0.
-
-**User refinement**
-
-> "yes correct the readme"
-
-This was in response to the version mismatch being identified.
-
-**Refined result**
-
-The README was updated to state Spring Boot 4.2.0, matching the project configuration.
-
-**Observed improvement**
-
-The project documentation no longer contradicted the build configuration.
-
----
-
-**Reflection on the refinement process**
-
-These examples demonstrate the Lab 2 techniques of iteration and verification:
-- The user compared generated requirements and diagrams against the assignment PDF and the decisions already made.
-- The user narrowed the scope when the assistant introduced unsupported actors, modules, stories, or behavior.
-- The user required diagrams and requirements to remain consistent with one another.
-- The user clarified measurable outcomes and test conditions instead of accepting ambiguous targets.
-- The user checked implementation instructions against a clean-clone scenario and actual CI failures.
-
-The main improvement was not simply adding more detail to prompts. It was identifying a specific mismatch, stating the relevant source or constraint, limiting the requested change, and checking that the revised output reflected the decision.
