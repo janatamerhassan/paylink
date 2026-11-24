@@ -896,3 +896,49 @@ This keeps the current smoke test independent of a running SQL Server instance. 
 - The new workflow run triggered by that commit had not yet been confirmed as successful.
 - The user still needs to pull the commit and run the local test, then verify the GitHub Actions result.
 - For Phase 2, add proper unit tests and SQL Server-backed integration tests for the API/database, including the required hard-case tests. The current database-independent context smoke test is only a temporary Phase 1 CI skeleton check; it is not a substitute for those tests.
+
+## Required examples: correcting an initially incorrect AI answer
+
+The two examples below are based on the team's recorded decisions in the **Questions, ambiguities, and decisions** table in `docs/requirements.md`. The improved prompts are reconstructed from the user's recorded corrections; they are not presented as verbatim quotations unless the original wording is available.
+
+### Example 1 — Removing refunds for completed payments
+
+**Initial AI mistake**
+
+The initial refinement treated FR-27 as a valid feature for requesting a refund of a completed payment. This was inconsistent with the payment lifecycle, which defines Completed as a final state.
+
+**Improved user prompt**
+
+> "Remove FR-27. A completed payment is a final state and cannot transition to Refunded. Keep the distinction between releasing funds held for a failed payment and refunding a completed payment."
+
+**Corrected result / decision**
+
+- Remove FR-27 from the refined requirements.
+- Completed remains a final state; no customer-requested refund of a completed payment is supported.
+- Refunded is used only after a payment has Failed and its held funds are released to the customer's available wallet balance.
+- Unknown payments keep their funds held until the biller's outcome is confirmed.
+
+**Why the prompt was better**
+
+It identified the exact requirement to remove and stated the lifecycle rule that the refinement had to preserve. It also clarified what Refunded means, preventing the failed-payment fund release from being confused with a refund of a completed payment.
+
+### Example 2 — Limiting notification retries to SMS and email
+
+**Initial AI mistake**
+
+The initial AI interpretation extended the three-retry rule to push notifications. The assignment brief specifies retries for SMS or email; it does not define a retry policy for push notifications.
+
+**Improved user prompt**
+
+> "Write the acceptance criteria in the Given/When/Then format, remove any assumption or extension on the push notification requirement, and remove FR-27."
+
+**Corrected result / decision**
+
+- Retry failed SMS and email notifications up to three times, then mark them undelivered.
+- Send push notifications for completed and failed payment outcomes.
+- Do not add a push-notification retry policy because it is not specified in the brief.
+
+**Why the prompt was better**
+
+It explicitly restricted the requirements to what the brief states and identified the unsupported extension to remove. It also requested the required Given/When/Then acceptance-criteria format, making the resulting requirements easier to verify.
+
