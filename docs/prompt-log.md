@@ -761,3 +761,28 @@ Commit: 2923981e4b26c86eaedcaf40b8fa3f2886b29090
 **Assistant action**
 
 Append the prompts and concise answer/action summaries from the PlantUML troubleshooting and failed-payment refund sequence discussion to this file. Preserve the existing prompt history and do not duplicate earlier entries.
+
+
+## CI workflow failure investigation — November 24, 2026
+
+### 51. Investigate the failed GitHub Actions run
+
+**User prompt**
+
+> "Yes there's red cross."
+
+**Assistant action and explanation**
+
+Inspected the latest GitHub Actions run and its job logs. The checkout, Java setup, basic lint check, and Maven application build steps passed. The test step failed while starting the Spring Boot application: Hibernate could not determine the SQL dialect because the test context had no available database connection. The Docker image build did not run because the test step failed.
+
+Inspected the test class and application configuration. The existing `@SpringBootTest` test loads the full application context, while `application.properties` expects SQL Server connection values from `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Recommended adding an H2 in-memory database for tests only, keeping SQL Server as the application's actual database.
+
+### 52. Defer fixing the CI test failure and log this conversation
+
+**User prompt**
+
+> "Okay i understand the problem but we will leave like that right now and i want you to save all the prompts of that chat in docs/prompt-log.md"
+
+**Assistant action**
+
+Recorded the prompts from this CI failure investigation and the corresponding findings in this prompt log. The database/test configuration has intentionally not been changed; the failing test remains as-is for now.
