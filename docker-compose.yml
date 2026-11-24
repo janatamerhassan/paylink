@@ -25,7 +25,8 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     platform: linux/amd64
     entrypoint: ["/bin/bash", "-c"]
-    command: |
+    command:
+      - |
       set -e
       SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
       for attempt in {1..60}; do
