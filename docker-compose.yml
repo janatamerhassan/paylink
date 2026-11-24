@@ -1,0 +1,42 @@
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: paylink-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -c
+        - "echo > /dev/tcp/127.0.0.1/1433"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    platform: linux/amd64
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paylink-app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=PayLinkDB;encrypt=true;trustServerCertificate=true
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+volumes:
+  sqlserver_data:
