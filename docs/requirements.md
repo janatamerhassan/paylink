@@ -881,8 +881,10 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 **Refined requirement:** PayLink must allow a new biller to be added without requiring changes to existing business modules.
 
 **Verification:**
-- Add a new mock biller and verify that it can be made available through PayLink.
-- Review the changes required to add the biller and verify that no existing business module requires modification.
+- Add a new mock biller with its name, available services, required input fields, and service limits.
+- Verify that the new biller appears in the biller list and that its services and details are displayed correctly.
+- Verify that customers can select the new biller and submit a valid payment request for one of its services.
+- Review the changes made to add the biller and verify that no existing business module was modified.
 
 ### NFR-5 — Auditability
 **Original target:** 100% of money movements have an audit record with who, when, and why. The refined project requirement extends this measurable target to administrative actions as well, consistent with FR-25.
