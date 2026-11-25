@@ -828,8 +828,6 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ## Non-Functional Requirements
 
-The six NFRs below reflect the assignment brief's requirement for at least six measurable NFRs, with tests or reports demonstrating their targets. The refined wording makes the verification method clearer without inventing additional numeric targets.
-
 ### NFR-1 — Correctness
 
 **Refined requirement:** During the automated duplicate-request and concurrent-payment tests, PayLink must not charge the same payment more than once and must never allow a wallet's available balance to become negative.
@@ -852,7 +850,7 @@ The six NFRs below reflect the assignment brief's requirement for at least six m
 - Record the number of successful completed payments per second and the test duration in the test report.
 - Use mock billers so that external service response behavior is controlled and repeatable, and the test does not depend on real biller availability.
 
-**Remaining test-design details:** The brief does not specify response-time limits, test hardware, or the number of concurrent clients. These should be documented in the performance test plan so results are reproducible. The throughput target itself is defined here as successful payments reaching Completed, not merely incoming requests.
+**Remaining test-design details:** Response-time limits, test hardware, and the number of concurrent clients remain to be defined in the performance test plan so results are reproducible. The throughput target is measured by successful payments reaching Completed, not merely incoming requests.
 
 ### NFR-3 — Resilience
 
