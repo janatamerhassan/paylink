@@ -390,9 +390,9 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** a lifecycle event occurs
   - **Then** Unknown payments must not be refunded automatically while the biller's outcome is uncertain.
 - **Scenario 13**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** The customer-facing status is displayed as Rejected or Failed, as applicable; the internal Unknown state is not exposed as a customer-facing status.
+  - **Given** a payment is in the internal Unknown state
+  - **When** the customer views the payment status while the outcome is still uncertain
+  - **Then** The customer sees a clear Pending or Processing status; the system does not display the payment as Failed or Rejected until that outcome is confirmed.
 
 ### US-FR-12 — Hold and release funds according to payment outcome
 **Priority:** Must
@@ -467,6 +467,10 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **Given** a payment remains Unknown after the three re-query attempts
   - **When** the payment outcome has not been confirmed
   - **Then** The system keeps the held funds reserved and does not automatically release them.
+- **Scenario 9**
+  - **Given** a nightly settlement file lists a payment with a result that conflicts with PayLink's recorded payment state
+  - **When** the system compares the settlement file with PayLink's payment records
+  - **Then** The system flags the discrepancy in the reconciliation report for support to investigate and does not automatically change the recorded payment state.
 
 ### US-FR-14 — Process asynchronous biller callbacks
 **Priority:** Must
@@ -627,26 +631,26 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system validates the payment amount and daily total
   - **Then** The system provides a clear reason when it rejects a payment for exceeding a limit.
 
-### US-FR-19 — Block excessive payment attempts
+### US-FR-19 — Block an account after more than five payments within 60 seconds
 **Priority:** Should
 
 **Module(s):** Fraud Checks (extra)
 
-**User story:** As the system, I want to temporarily block an account that makes too many payment attempts in a short period so that rapid repeated payments are limited.
+**User story:** As the system, I want to block an account for 10 minutes when it makes more than five payments within 60 seconds so that rapid repeated payments from the same account are limited.
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an account is making payment attempts
-  - **When** the system evaluates the account's payment activity in a 60-second window
-  - **Then** The system tracks payment attempts per account.
+  - **Given** an account has made payment requests
+  - **When** the system counts that account's payments within a rolling 60-second window
+  - **Then** The system tracks the number of payments made by each account during that window.
 - **Scenario 2**
-  - **Given** an account is making payment attempts
-  - **When** the system evaluates the account's payment activity in a 60-second window
-  - **Then** More than five payments within 60 seconds from one account triggers a 10-minute block.
+  - **Given** an account has made more than five payments within a rolling 60-second window
+  - **When** the system evaluates the account's payment activity
+  - **Then** The system blocks that account from making further payments for 10 minutes.
 - **Scenario 3**
-  - **Given** an account is making payment attempts
-  - **When** the system evaluates the account's payment activity in a 60-second window
-  - **Then** The block prevents the account from making further payments during the blocking period.
+  - **Given** an account has not exceeded five payments within a rolling 60-second window
+  - **When** the system evaluates the account's payment activity
+  - **Then** The velocity rule does not block the account under this threshold.
 - **Scenario 4**
   - **Given** an account is making payment attempts
   - **When** the system evaluates the account's payment activity in a 60-second window
@@ -711,7 +715,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 - **Scenario 2**
   - **Given** a payment reaches a completed or failed outcome
   - **When** the system processes the payment outcome notification
-  - **Then** The notification communicates the relevant payment outcome.
+  - **Then** The notification communicates the relevant payment outcome and, for a failed payment, includes the failure reason when that reason is available.
 
 ### US-FR-23 — Retry failed notifications
 **Priority:** Should
@@ -813,8 +817,12 @@ The active functional user stories are numbered US-FR-1 through US-FR-26. FR-27 
 
 - Failed payments automatically release their held funds and transition to Refunded. This is the release of reserved funds, not a refund of a completed payment.
 - Unknown payments keep their funds held until the outcome is confirmed.
+- While a payment is internally Unknown and its outcome is uncertain, the customer-facing status is Pending or Processing, not Failed or Rejected. Failed or Rejected is displayed only when that outcome is confirmed.
+- A failure notification includes the failure reason whenever it is available.
+- Failure to deliver an SMS, email, or push notification does not change the payment outcome, reverse a successful payment, or prevent payment processing from completing.
+- If settlement data conflicts with PayLink's recorded payment state, the system flags the discrepancy for investigation and support review; it does not automatically change the recorded payment state.
+- More than five payments within 60 seconds from one account triggers a 10-minute block, as specified by the assignment brief. This rule retains its Should priority.
 - Customer-facing transaction types are Wallet top-up, Bill payment, and Refund. Agent commission is recorded as a ledger movement but does not need to be presented as a separate customer-facing transaction type.
-- Customer-facing payment statuses show Rejected or Failed as applicable; Unknown remains an internal payment state.
 - NetCo is optional and is not part of the minimum required biller integrations.
 - The agent cash top-up authorization and transfer flow is an explicit refinement supplied by the user; the assignment brief does not fully detail that workflow.
 - The ledger fields describe a suitable design for recording movements and deriving balances; they are not presented as a verbatim list of mandatory fields from the assignment brief.
@@ -919,6 +927,12 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 
 6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** Resolved. A retry of the same logical payment reuses its original idempotency key. A new payment uses a new key, even if its details match an earlier payment. Matching details with different keys are not automatically treated as duplicates; semantic duplicate detection is outside the current scope.
 
+7. **Unknown payment customer status — FR-11 and FR-13:** Resolved. An internally Unknown payment is shown to the customer as Pending or Processing while its outcome is uncertain. It is not shown as Failed or Rejected until that outcome is confirmed.
+
+8. **Notification delivery independence — FR-22 and FR-23:** Resolved. Failure notifications include the failure reason when available. A notification delivery failure does not change the payment outcome, reverse a successful payment, or prevent payment processing from completing.
+
+9. **Settlement discrepancies — FR-13:** Resolved. If settlement data conflicts with PayLink's recorded payment state, the discrepancy is flagged in the reconciliation report for support investigation. The system does not automatically change the recorded payment state.
+
 
 ## Open Decisions
 
@@ -953,7 +967,7 @@ This register preserves the reasoning behind the team's resolved requirement dec
 | **2. Does FR-27 allow a customer to refund a payment that has already reached Completed?** This conflicts with the lifecycle statement that Completed is a final state. | FR-27 (requesting a refund of a completed payment) is removed from the refined scope. Completed remains final and cannot transition to Refunded. The team does not implement customer-requested refunds of completed payments. |
 | **3. What does Refunded mean if completed payments cannot be refunded?** The brief also says a failed payment's held funds are released and the lifecycle includes Failed → Refunded. | Refunded represents the release of funds that were held for a failed payment. It is not a refund of a completed payment. The release occurs only after the system confirms that the biller did not receive the payment. |
 | **4. What happens when a biller times out and the payment outcome is unknown?** Releasing funds immediately could allow a customer to spend money for a payment that may have succeeded. | The payment moves to Unknown after the 10-second live-biller timeout. Funds remain held. The system re-queries after 1, 5, and 15 minutes (up to three attempts) and then uses settlement-file reconciliation to establish the outcome. Funds are released only after a failure is confirmed. |
-| **5. Should Unknown be displayed to customers as a payment status?** The brief defines Unknown as an internal lifecycle state but does not prescribe its customer-facing wording. | Unknown remains an internal state. The customer receives a clear processing/pending message while the outcome is uncertain; customer-facing history uses the agreed Rejected or Failed wording where applicable, rather than exposing the internal Unknown state. |
+| **5. Should Unknown be displayed to customers as a payment status?** The brief defines Unknown as an internal lifecycle state but does not prescribe its customer-facing wording. | Unknown remains an internal state. While the outcome is uncertain, the customer sees Pending or Processing, never Failed or Rejected. Failed or Rejected is displayed only after the corresponding outcome is confirmed. |
 | **6. Are all payment-state transitions allowed, and can a final state change later?** | Only the transitions in Section 2.5 of the PDF are allowed, with the team's clarification that Completed, Rejected, and Refunded are final. Unknown can become Completed or Failed only after the biller's outcome is confirmed. |
 | **7. What does the Basic versus Verified account distinction change?** The PDF specifies different daily limits but does not describe other differences. | The distinction is limited to the daily payment limit: 5,000 EGP for Basic and 30,000 EGP for Verified. No additional transaction restrictions are introduced solely because of the verification level. |
 | **8. Which information is required at registration, and when is an account active?** The brief says a customer can register and has a Basic verification level, but does not fully detail the registration/activation sequence. | Initial registration requires a phone number and password. An email address may also be associated with the account. The account becomes active only after verification through either SMS or email. For later login, at least one registered login identifier is required, according to the agreed authentication refinement. |
@@ -979,5 +993,9 @@ This register preserves the reasoning behind the team's resolved requirement dec
 | **28. Are all money movements and administrative actions required to be audited?** The NFR describes money movements, while FR-25 also names administrative actions. | Both are covered. Every money movement and every administrative action must have an audit record. Ledger entries remain the source for balances; audit records provide traceability. |
 | **29. Should the user stories be written only for human actors?** Some requirements describe internal system behavior rather than an action initiated by a customer or employee. | User stories that describe automatic behavior use the actor name **the system**. Human-facing capabilities use the corresponding actor names: **customer**, **agent**, **admin**, and **support employee**. External billers remain use-case actors where relevant, but do not receive separate user stories. |
 | **30. Which module names should be used across the stakeholder table and user stories?** The project document and the refined requirements need consistent terminology. | Use the module names from Section 3.1 of the PDF consistently: Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, Fraud Checks (extra), and Reconciliation (extra). The current project-scope decision about treating reconciliation internally is recorded above; it does not change the PDF's official module name. |
+| **31. What should customers see while a payment is internally Unknown?** The brief's hard case says the customer is told that the payment is being processed. | Display Pending or Processing while the outcome is uncertain. Do not display Failed or Rejected until that outcome is confirmed. |
+| **32. What happens if a notification cannot be delivered?** The brief's hard case requires the payment to complete even when the SMS provider is down. | Notification delivery failure does not change the payment outcome, reverse a successful payment, or prevent payment processing from completing. A failure notification includes the failure reason when available. |
+| **33. What happens when settlement data conflicts with PayLink's recorded payment state?** The brief's settlement hard case requires a difference to be reported for support review. | Flag the discrepancy in the reconciliation report for support investigation. Do not automatically change the recorded payment state. |
+| **34. What is the exact velocity-rule threshold?** The phrase "too many payments" is not measurable. | More than five payments within 60 seconds from one account triggers a 10-minute block. The requirement retains Should priority, matching the fixed business rule in the assignment brief. |
 
 The decisions in this table reflect the team's agreed refinements as of this version of the requirements document. Any later change to a decision must also be reflected in the affected user stories, acceptance criteria, diagrams, and prompt log so that the project artifacts remain consistent.
