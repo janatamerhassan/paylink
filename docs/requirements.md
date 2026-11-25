@@ -876,8 +876,6 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 **Remaining implementation detail:** The brief does not define a separate recovery-time objective for restoring an unavailable biller. No additional recovery-time target is introduced here.
 
 ### NFR-4 — Modifiability
-**Original target:** Adding a biller touches only the Biller Integration module and configuration.
-
 **Refined requirement:** PayLink must allow a new biller to be added without requiring changes to existing business modules.
 
 **Verification:**
