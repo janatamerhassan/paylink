@@ -640,9 +640,9 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** an account has made payment requests
+  - **Given** an account has initiated payments
   - **When** the system counts that account's payments within a rolling 60-second window
-  - **Then** The system tracks the number of payments made by each account during that window.
+  - **Then** The system tracks the number of payments made by that account during the window.
 - **Scenario 2**
   - **Given** an account has made more than five payments within a rolling 60-second window
   - **When** the system evaluates the account's payment activity
