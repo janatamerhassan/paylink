@@ -13,12 +13,6 @@ This document defines PayLink's refined functional and non-functional requiremen
   - [Notifications and Administration](#notifications-and-administration)
 - [Business Rules](#business-rules)
 - [Non-Functional Requirements](#non-functional-requirements)
-  - [NFR-1 — Correctness](#nfr-1--correctness)
-  - [NFR-2 — Performance](#nfr-2--performance)
-  - [NFR-3 — Resilience](#nfr-3--resilience)
-  - [NFR-4 — Modifiability](#nfr-4--modifiability)
-  - [NFR-5 — Auditability](#nfr-5--auditability)
-  - [NFR-6 — Testability](#nfr-6--testability)
 
 ## Problem Summary
 
