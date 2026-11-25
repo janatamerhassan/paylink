@@ -48,23 +48,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a prospective customer is registering
-  - **When** the customer attempts to access PayLink before completing verification
+  - **When** the customer submits a registration form containing a phone number and password
   - **Then** Registration requires a phone number and password.
 - **Scenario 2**
   - **Given** a prospective customer is registering
-  - **When** the customer submits the registration form
+  - **When** the customer adds an email address to the registration details
   - **Then** An email address may also be associated with the account.
 - **Scenario 3**
   - **Given** a prospective customer is registering
-  - **When** the customer submits the registration form
+  - **When** the system checks the submitted phone number and email against existing accounts
   - **Then** The system must not allow two accounts to share the same phone number or email credentials.
 - **Scenario 4**
   - **Given** a prospective customer is registering
-  - **When** the customer submits the registration form
+  - **When** the customer successfully verifies the account through SMS or email
   - **Then** The account becomes active only after the customer completes verification through either SMS or email.
 - **Scenario 5**
   - **Given** a prospective customer is registering
-  - **When** the customer submits the registration form
+  - **When** the customer attempts to access PayLink before completing verification
   - **Then** A customer who has not completed verification must not be treated as having an active account.
 
 ### US-2 — Upgrade to a verified account
@@ -77,19 +77,19 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has a PayLink account
-  - **When** the system evaluates a transaction for an account based on its verification level
+  - **When** the system assigns an initial verification level to a newly created account
   - **Then** The system supports Basic and Verified account levels.
 - **Scenario 2**
   - **Given** a customer has a PayLink account
-  - **When** the account's verification level is set or checked
+  - **When** the system determines the daily payment limit for a Basic account
   - **Then** The daily payment limit is 5,000 EGP for Basic accounts and 30,000 EGP for Verified accounts.
 - **Scenario 3**
   - **Given** a customer has a PayLink account
-  - **When** the account's verification level is set or checked
+  - **When** the customer completes the required verification process and the account is upgraded
   - **Then** The distinction between Basic and Verified accounts is limited to the daily payment limit.
 - **Scenario 4**
   - **Given** a customer has a PayLink account
-  - **When** the account's verification level is set or checked
+  - **When** the system evaluates a transaction for an account based on its verification level
   - **Then** No additional transaction restrictions are introduced based only on account level.
 
 ### US-3 — View wallet balance and transaction history
@@ -102,23 +102,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer or agent is signed in
-  - **When** the signed-in user requests transaction history for their account
+  - **When** the customer or agent opens the wallet overview
   - **Then** The wallet view displays available and held balances.
 - **Scenario 2**
   - **Given** a customer or agent is signed in
-  - **When** the customer or agent opens the wallet or transaction history
+  - **When** the customer or agent opens the transaction-history page
   - **Then** The transaction history displays the amount and type of each transaction.
 - **Scenario 3**
   - **Given** a customer or agent is signed in
-  - **When** the customer or agent opens the wallet or transaction history
+  - **When** a customer opens the details of a bill-payment transaction
   - **Then** A normal customer sees the bill amount, service fee, and total amount paid for a bill payment.
 - **Scenario 4**
   - **Given** a customer or agent is signed in
-  - **When** the customer or agent opens the wallet or transaction history
+  - **When** an agent opens the details of an activity that may earn commission
   - **Then** An agent sees commission information and other information relevant to the agent's activity.
 - **Scenario 5**
   - **Given** a customer or agent is signed in
-  - **When** the customer or agent opens the wallet or transaction history
+  - **When** the signed-in user requests transaction history for their account
   - **Then** The history displays information relevant to the role of the signed-in user.
 
 ### US-4 — Add funds to a wallet
@@ -131,23 +131,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is adding money to a wallet
-  - **When** the card or agent top-up is confirmed as successful
+  - **When** the customer submits a card top-up or an agent submits a cash top-up
   - **Then** The system supports wallet top-ups through a simulated card payment and through an agent cash top-up.
 - **Scenario 2**
   - **Given** a customer is adding money to a wallet
-  - **When** a card top-up or agent cash top-up is attempted
+  - **When** the simulated payment provider returns a failed result for a card top-up
   - **Then** If a simulated card top-up fails, the customer is prompted to retry.
 - **Scenario 3**
   - **Given** a customer is adding money to a wallet
-  - **When** a card top-up or agent cash top-up is attempted
+  - **When** an agent submits a cash top-up request for a customer
   - **Then** For an agent cash top-up, the system checks that the person performing the operation is an agent before allowing the operation.
 - **Scenario 4**
   - **Given** a customer is adding money to a wallet
-  - **When** a card top-up or agent cash top-up is attempted
+  - **When** the agent's identity and authorization have been verified
   - **Then** After the agent check succeeds, the agent can transfer the cash received from the customer into that customer's wallet.
 - **Scenario 5**
   - **Given** a customer is adding money to a wallet
-  - **When** a card top-up or agent cash top-up is attempted
+  - **When** the card or agent top-up is confirmed as successful
   - **Then** A successful top-up is recorded as a wallet movement in the ledger.
 
 ### US-5 — Record wallet movements in a ledger
@@ -160,51 +160,51 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a wallet operation changes a balance
-  - **When** the payment enters the Unknown state before its outcome is confirmed
+  - **When** a wallet operation posts a change to a wallet balance
   - **Then** Every wallet balance movement creates a ledger entry.
 - **Scenario 2**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system creates or retrieves records for a wallet movement and its audit event
   - **Then** The ledger and audit log are separate entities with separate responsibilities; one does not replace the other.
 - **Scenario 3**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system calculates a wallet balance for display or validation
   - **Then** Wallet balances are calculated from ledger entries and are never overwritten directly.
 - **Scenario 4**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system creates a ledger entry for a wallet movement
   - **Then** Ledger entries identify the affected wallet, the related operation or reference, the entry type, the exact decimal amount, the affected balance category (available or held), and the creation time.
 - **Scenario 5**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** a wallet operation transfers value between the available and held balance categories
   - **Then** The ledger supports movements between available and held balances.
 - **Scenario 6**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system stores or processes a monetary amount
   - **Then** Monetary values use exact decimal representation; floating-point values are not used for money calculations.
 - **Scenario 7**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** a wallet top-up, payment hold, hold release, completed payment, or commission credit is posted
   - **Then** Ledger records cover wallet top-ups, payment holds, hold releases, completed payments, and agent commission movements.
 - **Scenario 8**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system retrieves ledger details for a recorded financial movement
   - **Then** Ledger entries contain financial-movement information, including the affected wallet, operation reference, entry type, amount, balance category, and timestamp; they are not required to duplicate all audit details.
 - **Scenario 9**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the system places a payment hold for the bill amount and service fee
   - **Then** A payment hold reserves the bill amount plus the service fee by decreasing available balance and increasing held balance.
 - **Scenario 10**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the biller confirms that a payment has completed
   - **Then** When a payment completes, the held amount is consumed; available balance is not decreased a second time.
 - **Scenario 11**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the biller confirms that a payment has failed
   - **Then** When a payment fails, the held amount is released back to available balance.
 - **Scenario 12**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the payment enters the Unknown state before its outcome is confirmed
   - **Then** When a payment is Unknown, its held amount remains held until the outcome is confirmed.
 
 ### Biller Management and Payments
@@ -219,19 +219,19 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin is authorized to manage billers
-  - **When** a customer requests the list of billers and services available for a new payment
+  - **When** the admin submits a request to add a new biller
   - **Then** An admin can add a biller.
 - **Scenario 2**
   - **Given** an admin is authorized to manage billers
-  - **When** the admin manages a biller or service
+  - **When** the admin saves changes to an existing biller's or service's information
   - **Then** An admin can edit biller and service information.
 - **Scenario 3**
   - **Given** an admin is authorized to manage billers
-  - **When** the admin manages a biller or service
+  - **When** the admin confirms that a biller or service should be disabled
   - **Then** An admin can disable a biller or service.
 - **Scenario 4**
   - **Given** an admin is authorized to manage billers
-  - **When** the admin manages a biller or service
+  - **When** a customer requests the list of billers and services available for a new payment
   - **Then** Disabled billers or services are not offered for new customer payments.
 
 ### US-7 — View available billers and required information
@@ -244,15 +244,15 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is choosing a biller or service
-  - **When** the customer prepares to submit an inquiry for the selected service
+  - **When** the customer opens the biller catalog
   - **Then** The system displays the available billers and their services.
 - **Scenario 2**
   - **Given** a customer is choosing a biller or service
-  - **When** the customer views the available billers
+  - **When** the customer selects a particular biller or service
   - **Then** The system displays the input fields required by the selected biller.
 - **Scenario 3**
   - **Given** a customer is choosing a biller or service
-  - **When** the customer views the available billers
+  - **When** the customer prepares to submit an inquiry for the selected service
   - **Then** The customer can identify the information required before submitting an inquiry.
 
 ### US-8 — Inquire about a bill and review its cost
@@ -265,19 +265,19 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has selected a biller and supplied its inquiry details
-  - **When** PayLink determines the fee for the returned bill using the configured fee rules
+  - **When** the customer submits the completed inquiry details to PayLink
   - **Then** The system sends the inquiry using the selected biller's required integration format.
 - **Scenario 2**
   - **Given** a customer has selected a biller and supplied its inquiry details
-  - **When** the customer submits a bill inquiry
+  - **When** the selected biller returns a response containing the bill amount
   - **Then** When the biller returns a bill amount, the system calculates the applicable service fee.
 - **Scenario 3**
   - **Given** a customer has selected a biller and supplied its inquiry details
-  - **When** the customer submits a bill inquiry
+  - **When** PayLink receives the biller's inquiry response and prepares the result for display
   - **Then** The system displays the bill amount, service fee, and total amount payable before the customer confirms payment.
 - **Scenario 4**
   - **Given** a customer has selected a biller and supplied its inquiry details
-  - **When** the customer submits a bill inquiry
+  - **When** PayLink determines the fee for the returned bill using the configured fee rules
   - **Then** The fee calculation follows the configured business rules in US-16.
 
 ### US-9 — Pay a bill using the wallet
@@ -290,23 +290,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer opens the completed or attempted payment in transaction history
+  - **When** the customer confirms the reviewed bill and its total amount
   - **Then** The customer can initiate payment after reviewing the bill amount, service fee, and total.
 - **Scenario 2**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer confirms the bill payment
+  - **When** PayLink validates the wallet balance against the bill amount plus service fee
   - **Then** The system checks that the wallet has sufficient available funds for the total amount.
 - **Scenario 3**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer confirms the bill payment
+  - **When** PayLink approves the payment for processing after the funds check succeeds
   - **Then** The system reserves the total amount before sending the payment request to the biller.
 - **Scenario 4**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer confirms the bill payment
+  - **When** the payment is created and its lifecycle processing begins
   - **Then** The payment follows the lifecycle defined in US-11.
 - **Scenario 5**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer confirms the bill payment
+  - **When** the customer opens the completed or attempted payment in transaction history
   - **Then** The customer-facing transaction history identifies the operation as a bill payment and displays the relevant amount information.
 
 ### US-10 — Prevent duplicate payment processing
@@ -319,15 +319,15 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment request has an idempotency key
-  - **When** PayLink processes a retry of a request with the same idempotency key
+  - **When** PayLink creates a payment request for processing
   - **Then** Each payment request is associated with an idempotency key.
 - **Scenario 2**
   - **Given** a payment request has an idempotency key
-  - **When** the system receives the request again
+  - **When** PayLink receives another request carrying an idempotency key already used for an earlier request
   - **Then** When the same key is received again, the system returns the original request's result.
 - **Scenario 3**
   - **Given** a payment request has an idempotency key
-  - **When** the system receives the request again
+  - **When** PayLink processes a retry of a request with the same idempotency key
   - **Then** Repeated requests with the same key do not create another payment or duplicate wallet movement.
 
 ### US-11 — Enforce the payment lifecycle
@@ -340,7 +340,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a new payment request has been accepted for processing
-  - **When** the customer requests or refreshes the payment status while the outcome is still uncertain
+  - **When** the system creates the payment record
   - **Then** The payment starts in Initiated.
 - **Scenario 2**
   - **Given** a payment is in Initiated
@@ -401,27 +401,27 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has initiated a bill payment
-  - **When** a refund or reversal is requested after the payment has reached Completed
+  - **When** PayLink approves the payment and is about to send the request to the biller
   - **Then** Before contacting the biller, the system moves the bill amount plus service fee from available balance to held balance.
 - **Scenario 2**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** the biller confirms that the payment was successful
   - **Then** If the payment completes, the system consumes the held amount without subtracting it from available balance again.
 - **Scenario 3**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** the biller confirms that the payment failed
   - **Then** If the payment fails, the system automatically releases the held amount to available balance and records the release in the ledger.
 - **Scenario 4**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** PayLink completes the release of held funds for a failed payment
   - **Then** A failed payment reaches Refunded after its held funds are released.
 - **Scenario 5**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** the payment enters the Unknown state because the biller's outcome is not yet known
   - **Then** If the payment is Unknown, the held amount remains reserved until the outcome is confirmed.
 - **Scenario 6**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** a refund or reversal is requested after the payment has reached Completed
   - **Then** A payment that is Completed is final and is not refunded.
 
 ### US-13 — Handle biller timeouts and unknown outcomes
@@ -434,27 +434,27 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment request has been sent to a live biller
-  - **When** the system compares a nightly settlement entry with the corresponding recorded payment
+  - **When** 10 seconds pass after the payment request is sent without a biller response
   - **Then** A live biller request times out after 10 seconds.
 - **Scenario 2**
   - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
+  - **When** the configured 10-second timeout expires and no biller response has arrived
   - **Then** If no response is received within the timeout, the payment becomes Unknown.
 - **Scenario 3**
   - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
+  - **When** the payment is marked Unknown following the timeout
   - **Then** The system keeps the payment amount held while the outcome remains uncertain.
 - **Scenario 4**
   - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
+  - **When** each scheduled re-query time is reached while the payment remains Unknown
   - **Then** The system re-queries an Unknown payment up to three times, after 1, 5, and 15 minutes.
 - **Scenario 5**
   - **Given** a payment remains Unknown after the three re-query attempts
-  - **When** the system processes the relevant biller settlement file
+  - **When** the system receives and processes the biller's settlement file after all three re-query attempts
   - **Then** The system compares the settlement data with the unresolved payment record as an internal step for confirming the payment outcome.
 - **Scenario 6**
   - **Given** a payment remains Unknown after the three re-query attempts
-  - **When** the settlement data confirms that the biller received the payment
+  - **When** a settlement record matches the unresolved payment and confirms successful receipt by the biller
   - **Then** The system updates the payment to Completed.
 - **Scenario 7**
   - **Given** a payment remains Unknown after the three re-query attempts
@@ -462,11 +462,11 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **Then** The system updates the payment to Failed and releases the held funds.
 - **Scenario 8**
   - **Given** a payment remains Unknown after the three re-query attempts
-  - **When** the payment outcome has not been confirmed
+  - **When** the settlement file contains no confirmation that resolves the payment outcome
   - **Then** The system keeps the held funds reserved and does not automatically release them.
 - **Scenario 9**
   - **Given** a nightly settlement file lists a payment with a result that conflicts with PayLink's recorded payment state
-  - **When** the system compares the settlement file with PayLink's payment records
+  - **When** the system compares a nightly settlement entry with the corresponding recorded payment
   - **Then** The system flags the discrepancy in the reconciliation report for support to investigate and does not automatically change the recorded payment state.
 
 ### US-14 — Process asynchronous biller callbacks
@@ -479,23 +479,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends the same callback more than once for a payment
+  - **When** TopUpNet sends a callback for a previously submitted payment
   - **Then** The system supports asynchronous callbacks from TopUpNet.
 - **Scenario 2**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends an asynchronous callback
+  - **When** TopUpNet returns an initial accepted response before sending the final result
   - **Then** An initial accepted response does not by itself mark the payment as Completed.
 - **Scenario 3**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends an asynchronous callback
+  - **When** TopUpNet sends a callback confirming payment success
   - **Then** A later success callback updates the payment to Completed.
 - **Scenario 4**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends an asynchronous callback
+  - **When** TopUpNet sends a callback reporting payment failure
   - **Then** A later failure callback updates the payment to Failed and triggers the required held-fund release.
 - **Scenario 5**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends an asynchronous callback
+  - **When** TopUpNet sends the same callback more than once for a payment
   - **Then** Duplicate callbacks do not cause duplicate state changes or wallet movements.
 
 ### US-15 — Integrate with multiple billers
@@ -508,31 +508,31 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** ElectroCo changes its API field names, amount units, or request-signing requirements
+  - **When** PayLink is configured with the required supported biller integrations
   - **Then** The implementation supports at least three billers: ElectroCo, AquaCo, and TopUpNet.
 - **Scenario 2**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** PayLink sends an inquiry or payment request to ElectroCo
   - **Then** ElectroCo is integrated through REST JSON and supports inquiry by meter number.
 - **Scenario 3**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** PayLink sends an inquiry or payment request to AquaCo
   - **Then** AquaCo is integrated through its SOAP-style XML over HTTP interface and handles its distinct field names and error codes.
 - **Scenario 4**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** PayLink sends a payment request to TopUpNet and awaits its asynchronous result
   - **Then** TopUpNet is integrated through REST JSON and supports asynchronous payment results through callbacks.
 - **Scenario 5**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** PayLink receives and processes a response from a supported biller
   - **Then** The integrations handle each biller's documented response behavior and payment outcome.
 - **Scenario 6**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** the project scope is finalized and the optional NetCo integration is considered
   - **Then** NetCo is optional and is not required for the minimum implementation.
 - **Scenario 7**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** ElectroCo changes its API field names, amount units, or request-signing requirements
   - **Then** Changes to ElectroCo's API, including changed field names, amounts expressed in piasters, and signed requests, should be isolated to the ElectroCo integration rather than requiring changes to the other biller integrations.
 
 ### US-16 — Calculate service fees
@@ -545,27 +545,27 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** PayLink performs a service-fee calculation using a monetary amount
+  - **When** PayLink calculates the fee for an electricity or water bill
   - **Then** Electricity and water payments have a fixed service fee of 2.50 EGP.
 - **Scenario 2**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink calculates the fee for a mobile top-up
   - **Then** Mobile top-ups have a service fee of 1.5% of the top-up amount, with a minimum fee of 1 EGP.
 - **Scenario 3**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink calculates the fee for an internet payment
   - **Then** Internet payments have a fee of 2 EGP for amounts up to and including 200 EGP, and 4 EGP for amounts above 200 EGP.
 - **Scenario 4**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink evaluates a payment for a biller covered by an active promotion
   - **Then** A promotion can set the service fee to zero for one selected biller during configurable start and end dates.
 - **Scenario 5**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink prepares the bill-payment summary for the customer before confirmation
   - **Then** The system displays the applicable fee and total amount before the customer confirms payment.
 - **Scenario 6**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink performs a service-fee calculation using a monetary amount
   - **Then** Fee calculations use exact decimal monetary values.
 
 ### Agents, Limits, and Support
@@ -580,23 +580,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** an agent-assisted payment reaches a failed, rejected, or otherwise non-completed outcome
+  - **When** an agent submits a bill-payment request on behalf of a customer
   - **Then** An agent can initiate a bill payment on behalf of a customer.
 - **Scenario 2**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** the payment reaches its final successful outcome
+  - **When** PayLink creates the payment record from an agent-initiated request
   - **Then** The system identifies the agent associated with the payment.
 - **Scenario 3**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** the payment reaches its final successful outcome
+  - **When** the biller confirms that the agent-assisted payment has completed
   - **Then** When the payment completes, PayLink credits the agent's wallet with a commission equal to 40% of the service fee.
 - **Scenario 4**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** the payment reaches its final successful outcome
+  - **When** PayLink posts the commission earned from a completed agent-assisted payment
   - **Then** The commission is recorded as a ledger movement in the agent's wallet.
 - **Scenario 5**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** the payment reaches its final successful outcome
+  - **When** an agent-assisted payment reaches a failed, rejected, or otherwise non-completed outcome
   - **Then** The commission is credited only when the payment completes.
 
 ### US-18 — Enforce single-payment and daily limits
@@ -609,23 +609,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer attempts to make a payment
-  - **When** PayLink returns the result of a payment attempt that has been rejected for exceeding a limit
+  - **When** the customer submits a payment amount for validation
   - **Then** A single payment must be at least 5 EGP and no more than 10,000 EGP.
 - **Scenario 2**
   - **Given** a customer attempts to make a payment
-  - **When** the system validates the payment amount and daily total
+  - **When** PayLink calculates the daily total for a customer whose account level is Basic
   - **Then** The daily payment limit is 5,000 EGP for Basic accounts.
 - **Scenario 3**
   - **Given** a customer attempts to make a payment
-  - **When** the system validates the payment amount and daily total
+  - **When** PayLink calculates the daily total for a customer whose account level is Verified
   - **Then** The daily payment limit is 30,000 EGP for Verified accounts.
 - **Scenario 4**
   - **Given** a customer attempts to make a payment
-  - **When** the system validates the payment amount and daily total
+  - **When** the submitted amount or resulting daily total exceeds an applicable limit
   - **Then** A payment that exceeds the applicable single-payment or daily limit is rejected.
 - **Scenario 5**
   - **Given** a customer attempts to make a payment
-  - **When** the system validates the payment amount and daily total
+  - **When** PayLink returns the result of a payment attempt that has been rejected for exceeding a limit
   - **Then** The system provides a clear reason when it rejects a payment for exceeding a limit.
 
 ### US-19 — Block an account after more than five payments within 60 seconds
@@ -638,19 +638,19 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an account has initiated payments
-  - **When** the account's payment-velocity rule is reviewed for prioritization
+  - **When** each new payment attempt is recorded for the account's rolling 60-second window
   - **Then** The system tracks the number of payments made by that account during the window.
 - **Scenario 2**
   - **Given** an account has made more than five payments within a rolling 60-second window
-  - **When** the system evaluates the account's payment activity
+  - **When** the sixth payment attempt is recorded within the same rolling 60-second window
   - **Then** The system blocks that account from making further payments for 10 minutes.
 - **Scenario 3**
   - **Given** an account has not exceeded five payments within a rolling 60-second window
-  - **When** the system evaluates the account's payment activity
+  - **When** the system evaluates an account whose rolling-window count is five payments or fewer
   - **Then** The velocity rule does not block the account under this threshold.
 - **Scenario 4**
   - **Given** an account is making payment attempts
-  - **When** the system evaluates the account's payment activity in a 60-second window
+  - **When** the account's payment-velocity rule is reviewed for prioritization
   - **Then** This rule retains the Should priority.
 
 ### US-20 — Search payment records
@@ -663,15 +663,15 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a support employee is investigating a payment
-  - **When** the support employee opens the matching payment's history
+  - **When** the support employee submits a payment reference in the search request
   - **Then** support employees can search for a payment using its reference.
 - **Scenario 2**
   - **Given** a support employee is investigating a payment
-  - **When** the support employee searches by payment reference
+  - **When** PayLink finds a payment matching the submitted reference
   - **Then** The system displays the payment's full recorded history.
 - **Scenario 3**
   - **Given** a support employee is investigating a payment
-  - **When** the support employee searches by payment reference
+  - **When** the support employee opens the matching payment's history
   - **Then** The history includes the payment's state changes and related information needed to investigate the payment.
 
 ### US-21 — Block and unblock customer accounts
@@ -684,15 +684,15 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a support employee is authorized to manage account access
-  - **When** PayLink successfully applies a block or unblock action to the customer account
+  - **When** an authorized support employee submits a request to block a customer account
   - **Then** An authorized support employee can block an account.
 - **Scenario 2**
   - **Given** a support employee is authorized to manage account access
-  - **When** the support employee blocks or unblocks an account
+  - **When** an authorized support employee submits a request to unblock a blocked customer account
   - **Then** An authorized support employee can unblock an account.
 - **Scenario 3**
   - **Given** a support employee is authorized to manage account access
-  - **When** the support employee blocks or unblocks an account
+  - **When** PayLink successfully applies a block or unblock action to the customer account
   - **Then** The account's block or unblock action is recorded in the audit log.
 
 ### Notifications and Administration
@@ -707,11 +707,11 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment reaches a completed or failed outcome
-  - **When** the notification content is prepared for a completed payment or for a failed payment with an available failure reason
+  - **When** a payment state changes to Completed or Failed
   - **Then** The system sends SMS and push notifications for completed and failed payments.
 - **Scenario 2**
   - **Given** a payment reaches a completed or failed outcome
-  - **When** the system processes the payment outcome notification
+  - **When** the notification content is prepared for a completed payment or for a failed payment with an available failure reason
   - **Then** The notification communicates the relevant payment outcome and, for a failed payment, includes the failure reason when that reason is available.
 
 ### US-23 — Retry failed notifications
@@ -724,11 +724,11 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an SMS or email notification delivery attempt fails
-  - **When** the third retry attempt also fails and no further retry remains
+  - **When** an SMS or email provider reports that a notification delivery attempt has failed
   - **Then** A failed SMS or email notification is retried up to three times.
 - **Scenario 2**
   - **Given** an SMS or email notification delivery attempt fails
-  - **When** the notification service applies its retry policy
+  - **When** the third retry attempt also fails and no further retry remains
   - **Then** If delivery still fails after the retries, the notification is marked undelivered.
 
 ### US-24 — Configure fees and limits without redeployment
@@ -741,15 +741,15 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin is authorized to change business configuration
-  - **When** a payment or fee calculation reads the updated configuration after the change is saved
+  - **When** the admin submits and saves a change to a configured service fee
   - **Then** An admin can edit configured service-fee values.
 - **Scenario 2**
   - **Given** an admin is authorized to change business configuration
-  - **When** the admin updates a fee or limit
+  - **When** the admin submits and saves a change to a configured payment limit
   - **Then** An admin can edit configured payment-limit values.
 - **Scenario 3**
   - **Given** an admin is authorized to change business configuration
-  - **When** the admin updates a fee or limit
+  - **When** a payment or fee calculation reads the updated configuration after the change is saved
   - **Then** Updated values are used by the relevant fee and limit checks without requiring an application redeployment.
 
 ### US-25 — Audit money movements and administrative actions
@@ -762,23 +762,23 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a money movement or administrative action occurs
-  - **When** PayLink calculates a wallet balance from its ledger entries
+  - **When** a wallet operation posts a money movement
   - **Then** Every wallet money movement is recorded in the ledger and has a corresponding audit record.
 - **Scenario 2**
   - **Given** a money movement or administrative action occurs
-  - **When** the system records the action
+  - **When** an authorized administrator or support employee performs an administrative action
   - **Then** Every administrative action has an audit record, even when it does not change a wallet balance.
 - **Scenario 3**
   - **Given** a money movement or administrative action occurs
-  - **When** the system records the action
+  - **When** PayLink creates the audit record for a money movement or administrative action
   - **Then** The audit log is a separate entity from the ledger and records the actor, action, timestamp, and reason or related operation reference.
 - **Scenario 4**
   - **Given** a money movement or administrative action occurs
-  - **When** the system records the action
+  - **When** PayLink stores the ledger and audit records associated with the same operation
   - **Then** Related ledger and audit records are linked using an operation/reference identifier where applicable.
 - **Scenario 5**
   - **Given** a money movement or administrative action occurs
-  - **When** the system records the action
+  - **When** PayLink calculates a wallet balance from its ledger entries
   - **Then** The ledger remains the source for wallet-balance calculations; the audit log does not replace it.
 
 ### US-26 — View daily payment and revenue totals
@@ -791,19 +791,19 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin requests daily activity totals
-  - **When** PayLink aggregates agent commissions and groups failed payments by biller
+  - **When** the admin opens the daily activity summary for a selected date
   - **Then** The system provides daily totals for payments.
 - **Scenario 2**
   - **Given** an admin requests daily activity totals
-  - **When** the system generates or displays the daily summary
+  - **When** PayLink aggregates the day's recorded bill payments
   - **Then** The system provides daily service-fee totals.
 - **Scenario 3**
   - **Given** an admin requests daily activity totals
-  - **When** the system generates or displays the daily summary
+  - **When** PayLink aggregates the service fees associated with the day's payments
   - **Then** The system provides daily agent-commission totals.
 - **Scenario 4**
   - **Given** an admin requests daily activity totals
-  - **When** the system generates or displays the daily summary
+  - **When** PayLink aggregates agent commissions and groups failed payments by biller
   - **Then** The system provides daily failure totals grouped by biller.
 
 ---
