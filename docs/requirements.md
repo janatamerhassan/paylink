@@ -835,7 +835,6 @@ The active functional user stories are numbered US-FR-1 through US-FR-26. FR-27 
 The six NFRs below are taken from Section 3.3 of the assignment brief. The brief requires at least six measurable NFRs and expects tests or reports to demonstrate their targets. The refined wording makes the verification method clearer without inventing additional numeric targets.
 
 ### NFR-1 — Correctness
-**Original target:** Zero double charges and zero negative balances in the concurrency and duplicate tests.
 
 **Refined requirement:** During the automated duplicate-request and concurrent-payment tests, PayLink must not charge the same payment more than once and must never allow a wallet's available balance to become negative.
 
@@ -847,7 +846,6 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 **Clarification:** The duplicate-request test uses the same idempotency key for retries. Matching payment details with different keys are not treated as duplicates; semantic duplicate detection is outside the current scope.
 
 ### NFR-2 — Performance
-**Original target:** 100 payments per second sustained for 1 minute against the mock billers.
 
 **Refined requirement:** PayLink must successfully complete at least 100 bill payments per second for 60 consecutive seconds while integrated with the project's mock billers.
 
@@ -861,7 +859,6 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 **Remaining test-design details:** The brief does not specify response-time limits, test hardware, or the number of concurrent clients. These should be documented in the performance test plan so results are reproducible. The throughput target itself is defined here as successful payments reaching Completed, not merely incoming requests.
 
 ### NFR-3 — Resilience
-**Original target:** A biller outage does not stop payments to other billers.
 
 **Refined requirement:** When one biller becomes unavailable, PayLink must continue accepting and processing valid payment requests for other available billers. The unavailability of one biller must not cause payment requests directed to other available billers to fail or be rejected.
 
@@ -885,7 +882,6 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 - Review the changes made to add the biller and verify that no existing business module was modified.
 
 ### NFR-5 — Auditability
-**Original target:** 100% of money movements have an audit record with who, when, and why. The refined project requirement extends this measurable target to administrative actions as well, consistent with FR-25.
 
 **Refined requirement:** 100% of money movements and administrative actions performed in PayLink must have corresponding audit records. Each record must identify who or what initiated the action, when it occurred, and why it occurred.
 
@@ -898,7 +894,6 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 **Implementation detail to define:** Automated actions should identify the responsible system/service as the actor. The reason may be recorded as an action type, reason field, or linked operation reference, provided it is traceable. Administrative actions are included in the 100% target.
 
 ### NFR-6 — Testability
-**Original target:** At least 70% line coverage on domain logic, measured in CI.
 
 **Refined requirement:** The automated test suite must achieve at least 70% line coverage for the domain-logic code. The CI pipeline must run the tests and generate a JaCoCo line-coverage report so that the coverage result is reported as part of the pipeline.
 
