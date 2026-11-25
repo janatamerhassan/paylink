@@ -878,15 +878,11 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-4 — Modifiability
 **Original target:** Adding a biller touches only the Biller Integration module and configuration.
 
-**Refined requirement (Design B):** Biller and service information is stored as data/configuration and managed through the existing administration functionality. Adding a biller must not require code changes to the Biller Catalog or other business modules. If the biller uses an integration protocol/API not already supported, only a new adapter within the Biller Integration module and its configuration may require code changes. Existing adapters remain unchanged.
+**Refined requirement:** PayLink must allow a new biller to be added without requiring changes to existing business modules.
 
 **Verification:**
-- Add a new mock biller through the existing biller-management functionality by supplying its metadata and configuration.
-- Verify that its name, services, required input fields, limits, and active status can be maintained as data/configuration without changing the Biller Catalog or other business-module code.
-- If the new biller uses a new protocol/API, implement a new adapter within the Biller Integration module.
-- Review the version-control diff and verify that existing business modules and existing biller adapters remain unchanged.
-
-**Design interpretation:** Biller and service metadata is configuration/data managed through the existing administration functionality. A new provider protocol or API requires a new adapter in the Biller Integration module; it must not require code changes to the Biller Catalog or other existing business modules.
+- Add a new mock biller and verify that it can be made available through PayLink.
+- Review the changes required to add the biller and verify that no existing business module requires modification.
 
 ### NFR-5 — Auditability
 **Original target:** 100% of money movements have an audit record with who, when, and why. The refined project requirement extends this measurable target to administrative actions as well, consistent with FR-25.
