@@ -48,7 +48,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a prospective customer is registering
-  - **When** the customer submits the registration form
+  - **When** the customer attempts to access PayLink before completing verification
   - **Then** Registration requires a phone number and password.
 - **Scenario 2**
   - **Given** a prospective customer is registering
@@ -77,7 +77,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has a PayLink account
-  - **When** the account's verification level is set or checked
+  - **When** the system evaluates a transaction for an account based on its verification level
   - **Then** The system supports Basic and Verified account levels.
 - **Scenario 2**
   - **Given** a customer has a PayLink account
@@ -102,7 +102,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer or agent is signed in
-  - **When** the customer or agent opens the wallet or transaction history
+  - **When** the signed-in user requests transaction history for their account
   - **Then** The wallet view displays available and held balances.
 - **Scenario 2**
   - **Given** a customer or agent is signed in
@@ -131,7 +131,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is adding money to a wallet
-  - **When** a card top-up or agent cash top-up is attempted
+  - **When** the card or agent top-up is confirmed as successful
   - **Then** The system supports wallet top-ups through a simulated card payment and through an agent cash top-up.
 - **Scenario 2**
   - **Given** a customer is adding money to a wallet
@@ -160,7 +160,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a wallet operation changes a balance
-  - **When** the system records or calculates the wallet movement
+  - **When** the payment enters the Unknown state before its outcome is confirmed
   - **Then** Every wallet balance movement creates a ledger entry.
 - **Scenario 2**
   - **Given** a wallet operation changes a balance
@@ -219,7 +219,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin is authorized to manage billers
-  - **When** the admin manages a biller or service
+  - **When** a customer requests the list of billers and services available for a new payment
   - **Then** An admin can add a biller.
 - **Scenario 2**
   - **Given** an admin is authorized to manage billers
@@ -244,7 +244,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is choosing a biller or service
-  - **When** the customer views the available billers
+  - **When** the customer prepares to submit an inquiry for the selected service
   - **Then** The system displays the available billers and their services.
 - **Scenario 2**
   - **Given** a customer is choosing a biller or service
@@ -265,7 +265,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has selected a biller and supplied its inquiry details
-  - **When** the customer submits a bill inquiry
+  - **When** PayLink determines the fee for the returned bill using the configured fee rules
   - **Then** The system sends the inquiry using the selected biller's required integration format.
 - **Scenario 2**
   - **Given** a customer has selected a biller and supplied its inquiry details
@@ -290,7 +290,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has reviewed a bill inquiry
-  - **When** the customer confirms the bill payment
+  - **When** the customer opens the completed or attempted payment in transaction history
   - **Then** The customer can initiate payment after reviewing the bill amount, service fee, and total.
 - **Scenario 2**
   - **Given** a customer has reviewed a bill inquiry
@@ -319,7 +319,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment request has an idempotency key
-  - **When** the system receives the request again
+  - **When** PayLink processes a retry of a request with the same idempotency key
   - **Then** Each payment request is associated with an idempotency key.
 - **Scenario 2**
   - **Given** a payment request has an idempotency key
@@ -340,7 +340,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a new payment request has been accepted for processing
-  - **When** the system creates the payment record
+  - **When** the customer requests or refreshes the payment status while the outcome is still uncertain
   - **Then** The payment starts in Initiated.
 - **Scenario 2**
   - **Given** a payment is in Initiated
@@ -401,7 +401,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer has initiated a bill payment
-  - **When** the system processes the payment outcome
+  - **When** a refund or reversal is requested after the payment has reached Completed
   - **Then** Before contacting the biller, the system moves the bill amount plus service fee from available balance to held balance.
 - **Scenario 2**
   - **Given** a customer has initiated a bill payment
@@ -434,7 +434,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment request has been sent to a live biller
-  - **When** the biller does not respond within the timeout
+  - **When** the system compares a nightly settlement entry with the corresponding recorded payment
   - **Then** A live biller request times out after 10 seconds.
 - **Scenario 2**
   - **Given** a payment request has been sent to a live biller
@@ -479,7 +479,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment has been submitted to TopUpNet
-  - **When** TopUpNet sends an asynchronous callback
+  - **When** TopUpNet sends the same callback more than once for a payment
   - **Then** The system supports asynchronous callbacks from TopUpNet.
 - **Scenario 2**
   - **Given** a payment has been submitted to TopUpNet
@@ -508,7 +508,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** PayLink is integrating or processing a request for a supported biller
-  - **When** the relevant biller integration is used
+  - **When** ElectroCo changes its API field names, amount units, or request-signing requirements
   - **Then** The implementation supports at least three billers: ElectroCo, AquaCo, and TopUpNet.
 - **Scenario 2**
   - **Given** PayLink is integrating or processing a request for a supported biller
@@ -545,7 +545,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer is reviewing or confirming a bill payment
-  - **When** the system calculates the service fee
+  - **When** PayLink performs a service-fee calculation using a monetary amount
   - **Then** Electricity and water payments have a fixed service fee of 2.50 EGP.
 - **Scenario 2**
   - **Given** a customer is reviewing or confirming a bill payment
@@ -580,7 +580,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an agent is making a payment on behalf of a customer
-  - **When** the payment reaches its final successful outcome
+  - **When** an agent-assisted payment reaches a failed, rejected, or otherwise non-completed outcome
   - **Then** An agent can initiate a bill payment on behalf of a customer.
 - **Scenario 2**
   - **Given** an agent is making a payment on behalf of a customer
@@ -609,7 +609,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a customer attempts to make a payment
-  - **When** the system validates the payment amount and daily total
+  - **When** PayLink returns the result of a payment attempt that has been rejected for exceeding a limit
   - **Then** A single payment must be at least 5 EGP and no more than 10,000 EGP.
 - **Scenario 2**
   - **Given** a customer attempts to make a payment
@@ -638,7 +638,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an account has initiated payments
-  - **When** the system counts that account's payments within a rolling 60-second window
+  - **When** the account's payment-velocity rule is reviewed for prioritization
   - **Then** The system tracks the number of payments made by that account during the window.
 - **Scenario 2**
   - **Given** an account has made more than five payments within a rolling 60-second window
@@ -663,7 +663,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a support employee is investigating a payment
-  - **When** the support employee searches by payment reference
+  - **When** the support employee opens the matching payment's history
   - **Then** support employees can search for a payment using its reference.
 - **Scenario 2**
   - **Given** a support employee is investigating a payment
@@ -684,7 +684,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a support employee is authorized to manage account access
-  - **When** the support employee blocks or unblocks an account
+  - **When** PayLink successfully applies a block or unblock action to the customer account
   - **Then** An authorized support employee can block an account.
 - **Scenario 2**
   - **Given** a support employee is authorized to manage account access
@@ -707,7 +707,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a payment reaches a completed or failed outcome
-  - **When** the system processes the payment outcome notification
+  - **When** the notification content is prepared for a completed payment or for a failed payment with an available failure reason
   - **Then** The system sends SMS and push notifications for completed and failed payments.
 - **Scenario 2**
   - **Given** a payment reaches a completed or failed outcome
@@ -724,7 +724,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an SMS or email notification delivery attempt fails
-  - **When** the notification service applies its retry policy
+  - **When** the third retry attempt also fails and no further retry remains
   - **Then** A failed SMS or email notification is retried up to three times.
 - **Scenario 2**
   - **Given** an SMS or email notification delivery attempt fails
@@ -741,7 +741,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin is authorized to change business configuration
-  - **When** the admin updates a fee or limit
+  - **When** a payment or fee calculation reads the updated configuration after the change is saved
   - **Then** An admin can edit configured service-fee values.
 - **Scenario 2**
   - **Given** an admin is authorized to change business configuration
@@ -762,7 +762,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** a money movement or administrative action occurs
-  - **When** the system records the action
+  - **When** PayLink calculates a wallet balance from its ledger entries
   - **Then** Every wallet money movement is recorded in the ledger and has a corresponding audit record.
 - **Scenario 2**
   - **Given** a money movement or administrative action occurs
@@ -791,7 +791,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 **Acceptance criteria:**
 - **Scenario 1**
   - **Given** an admin requests daily activity totals
-  - **When** the system generates or displays the daily summary
+  - **When** PayLink aggregates agent commissions and groups failed payments by biller
   - **Then** The system provides daily totals for payments.
 - **Scenario 2**
   - **Given** an admin requests daily activity totals
