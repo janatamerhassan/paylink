@@ -865,7 +865,6 @@ The six NFRs below reflect the assignment brief's requirement for at least six m
 - Verify that the requests to the available biller are accepted and processed through the normal payment flow.
 - Verify that no request to the available biller fails solely because the other biller is unavailable.
 
-**Related functional requirements:** US-11, US-12, and US-13 define the payment-state transitions, held-fund behavior, timeout, re-query schedule, and settlement-file reconciliation for uncertain biller responses.
 
 ### NFR-4 — Modifiability
 **Refined requirement:** PayLink must allow a new biller to be added without requiring changes to existing business modules.
