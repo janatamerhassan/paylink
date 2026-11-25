@@ -38,7 +38,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ### Accounts and Wallet
 
-### US-FR-1 — Register and activate a customer account
+### US-1 — Register and activate a customer account
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet
@@ -67,7 +67,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the customer submits the registration form
   - **Then** A customer who has not completed verification must not be treated as having an active account.
 
-### US-FR-2 — Upgrade to a verified account
+### US-2 — Upgrade to a verified account
 **Priority:** Should
 
 **Module(s):** Accounts and Wallet
@@ -92,7 +92,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the account's verification level is set or checked
   - **Then** No additional transaction restrictions are introduced based only on account level.
 
-### US-FR-3 — View wallet balance and transaction history
+### US-3 — View wallet balance and transaction history
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet
@@ -121,7 +121,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the customer or agent opens the wallet or transaction history
   - **Then** The history displays information relevant to the role of the signed-in user.
 
-### US-FR-4 — Add funds to a wallet
+### US-4 — Add funds to a wallet
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet
@@ -150,7 +150,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** a card top-up or agent cash top-up is attempted
   - **Then** A successful top-up is recorded as a wallet movement in the ledger.
 
-### US-FR-5 — Record wallet movements in a ledger
+### US-5 — Record wallet movements in a ledger
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet
@@ -209,7 +209,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ### Biller Management and Payments
 
-### US-FR-6 — Manage billers and services
+### US-6 — Manage billers and services
 **Priority:** Must
 
 **Module(s):** Biller Catalog
@@ -234,7 +234,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the admin manages a biller or service
   - **Then** Disabled billers or services are not offered for new customer payments.
 
-### US-FR-7 — View available billers and required information
+### US-7 — View available billers and required information
 **Priority:** Must
 
 **Module(s):** Biller Catalog
@@ -255,7 +255,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the customer views the available billers
   - **Then** The customer can identify the information required before submitting an inquiry.
 
-### US-FR-8 — Inquire about a bill and review its cost
+### US-8 — Inquire about a bill and review its cost
 **Priority:** Must
 
 **Module(s):** Payment Processing, Biller Integration, Fees and Commissions
@@ -278,9 +278,9 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 - **Scenario 4**
   - **Given** a customer has selected a biller and supplied its inquiry details
   - **When** the customer submits a bill inquiry
-  - **Then** The fee calculation follows the configured business rules in US-FR-16.
+  - **Then** The fee calculation follows the configured business rules in US-16.
 
-### US-FR-9 — Pay a bill using the wallet
+### US-9 — Pay a bill using the wallet
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet, Payment Processing, Biller Integration
@@ -303,13 +303,13 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 - **Scenario 4**
   - **Given** a customer has reviewed a bill inquiry
   - **When** the customer confirms the bill payment
-  - **Then** The payment follows the lifecycle defined in US-FR-11.
+  - **Then** The payment follows the lifecycle defined in US-11.
 - **Scenario 5**
   - **Given** a customer has reviewed a bill inquiry
   - **When** the customer confirms the bill payment
   - **Then** The customer-facing transaction history identifies the operation as a bill payment and displays the relevant amount information.
 
-### US-FR-10 — Prevent duplicate payment processing
+### US-10 — Prevent duplicate payment processing
 **Priority:** Must
 
 **Module(s):** Payment Processing
@@ -330,7 +330,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system receives the request again
   - **Then** Repeated requests with the same key do not create another payment or duplicate wallet movement.
 
-### US-FR-11 — Enforce the payment lifecycle
+### US-11 — Enforce the payment lifecycle
 **Priority:** Must
 
 **Module(s):** Payment Processing
@@ -391,7 +391,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the customer views the payment status while the outcome is still uncertain
   - **Then** The customer sees a clear Pending or Processing status; the system does not display the payment as Failed or Rejected until that outcome is confirmed.
 
-### US-FR-12 — Hold and release funds according to payment outcome
+### US-12 — Hold and release funds according to payment outcome
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet, Payment Processing
@@ -424,7 +424,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system processes the payment outcome
   - **Then** A payment that is Completed is final and is not refunded.
 
-### US-FR-13 — Handle biller timeouts and unknown outcomes
+### US-13 — Handle biller timeouts and unknown outcomes
 **Priority:** Must
 
 **Module(s):** Payment Processing, Biller Integration
@@ -469,7 +469,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system compares the settlement file with PayLink's payment records
   - **Then** The system flags the discrepancy in the reconciliation report for support to investigate and does not automatically change the recorded payment state.
 
-### US-FR-14 — Process asynchronous biller callbacks
+### US-14 — Process asynchronous biller callbacks
 **Priority:** Must
 
 **Module(s):** Biller Integration, Payment Processing
@@ -498,7 +498,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** TopUpNet sends an asynchronous callback
   - **Then** Duplicate callbacks do not cause duplicate state changes or wallet movements.
 
-### US-FR-15 — Integrate with multiple billers
+### US-15 — Integrate with multiple billers
 **Priority:** Must
 
 **Module(s):** Biller Integration
@@ -535,7 +535,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the relevant biller integration is used
   - **Then** Changes to ElectroCo's API, including changed field names, amounts expressed in piasters, and signed requests, should be isolated to the ElectroCo integration rather than requiring changes to the other biller integrations.
 
-### US-FR-16 — Calculate service fees
+### US-16 — Calculate service fees
 **Priority:** Must
 
 **Module(s):** Fees and Commissions
@@ -570,7 +570,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ### Agents, Limits, and Support
 
-### US-FR-17 — Pay bills on behalf of customers and earn commission
+### US-17 — Pay bills on behalf of customers and earn commission
 **Priority:** Should
 
 **Module(s):** Accounts and Wallet, Payment Processing, Fees and Commissions
@@ -599,7 +599,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the payment reaches its final successful outcome
   - **Then** The commission is credited only when the payment completes.
 
-### US-FR-18 — Enforce single-payment and daily limits
+### US-18 — Enforce single-payment and daily limits
 **Priority:** Must
 
 **Module(s):** Fraud Checks (extra), Payment Processing
@@ -628,7 +628,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system validates the payment amount and daily total
   - **Then** The system provides a clear reason when it rejects a payment for exceeding a limit.
 
-### US-FR-19 — Block an account after more than five payments within 60 seconds
+### US-19 — Block an account after more than five payments within 60 seconds
 **Priority:** Should
 
 **Module(s):** Fraud Checks (extra)
@@ -653,7 +653,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system evaluates the account's payment activity in a 60-second window
   - **Then** This rule retains the Should priority.
 
-### US-FR-20 — Search payment records
+### US-20 — Search payment records
 **Priority:** Must
 
 **Module(s):** Payment Processing
@@ -674,7 +674,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the support employee searches by payment reference
   - **Then** The history includes the payment's state changes and related information needed to investigate the payment.
 
-### US-FR-21 — Block and unblock customer accounts
+### US-21 — Block and unblock customer accounts
 **Priority:** Should
 
 **Module(s):** Accounts and Wallet, Fraud Checks (extra)
@@ -697,7 +697,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ### Notifications and Administration
 
-### US-FR-22 — Notify customers of payment outcomes
+### US-22 — Notify customers of payment outcomes
 **Priority:** Must
 
 **Module(s):** Notifications
@@ -714,7 +714,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system processes the payment outcome notification
   - **Then** The notification communicates the relevant payment outcome and, for a failed payment, includes the failure reason when that reason is available.
 
-### US-FR-23 — Retry failed notifications
+### US-23 — Retry failed notifications
 **Priority:** Should
 
 **Module(s):** Notifications
@@ -731,7 +731,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the notification service applies its retry policy
   - **Then** If delivery still fails after the retries, the notification is marked undelivered.
 
-### US-FR-24 — Configure fees and limits without redeployment
+### US-24 — Configure fees and limits without redeployment
 **Priority:** Should
 
 **Module(s):** Fees and Commissions, Fraud Checks (extra)
@@ -752,7 +752,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the admin updates a fee or limit
   - **Then** Updated values are used by the relevant fee and limit checks without requiring an application redeployment.
 
-### US-FR-25 — Audit money movements and administrative actions
+### US-25 — Audit money movements and administrative actions
 **Priority:** Must
 
 **Module(s):** Accounts and Wallet, Biller Catalog, Fees and Commissions, Fraud Checks (extra)
@@ -781,7 +781,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system records the action
   - **Then** The ledger remains the source for wallet-balance calculations; the audit log does not replace it.
 
-### US-FR-26 — View daily payment and revenue totals
+### US-26 — View daily payment and revenue totals
 **Priority:** Could
 
 **Module(s):** Payment Processing, Fees and Commissions, Biller Integration
@@ -810,7 +810,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ### Business Rules and Scope Constraints
 
-The active functional user stories are numbered US-FR-1 through US-FR-26. FR-27 is retained only as a historical reference to the removed completed-payment refund request; it is not an active requirement and its identifier must not be reused.
+The active functional user stories are numbered US-1 through US-26. FR-27 is retained only as a historical reference to the removed completed-payment refund request; it is not an active requirement and its identifier must not be reused.
 
 - Failed payments automatically release their held funds and transition to Refunded. This is the release of reserved funds, not a refund of a completed payment.
 - Unknown payments keep their funds held until the outcome is confirmed.
@@ -865,7 +865,7 @@ The six NFRs below reflect the assignment brief's requirement for at least six m
 - Verify that the requests to the available biller are accepted and processed through the normal payment flow.
 - Verify that no request to the available biller fails solely because the other biller is unavailable.
 
-**Related functional requirements:** US-FR-11, US-FR-12, and US-FR-13 define the payment-state transitions, held-fund behavior, timeout, re-query schedule, and settlement-file reconciliation for uncertain biller responses.
+**Related functional requirements:** US-11, US-12, and US-13 define the payment-state transitions, held-fund behavior, timeout, re-query schedule, and settlement-file reconciliation for uncertain biller responses.
 
 ### NFR-4 — Modifiability
 **Refined requirement:** PayLink must allow a new biller to be added without requiring changes to existing business modules.
