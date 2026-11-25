@@ -15,7 +15,6 @@ This document defines PayLink's refined functional and non-functional requiremen
 - [Non-Functional Requirements](#non-functional-requirements)
 - [Resolved Decisions Summary](#resolved-decisions-summary)
 - [Open Decisions](#open-decisions)
-- [Technical and Delivery Constraints (Not NFRs)](#technical-and-delivery-constraints-not-nfrs)
 - [Decision Register and Rationale](#decision-register-and-rationale)
 
 ## Problem Summary
@@ -918,19 +917,6 @@ The six NFRs below reflect the assignment brief's requirement for at least six m
 
 9. **Settlement discrepancies — FR-13:** Resolved. If settlement data conflicts with PayLink's recorded payment state, the discrepancy is flagged in the reconciliation report for support investigation. The system does not automatically change the recorded payment state.
 
-
-## Technical and Delivery Constraints (Not NFRs)
-
-The following items appear in the brief but belong under technical, architectural, or delivery requirements rather than the six NFRs:
-
-- A relational database with at least 10 tables and schema migrations stored in the repository.
-- At least 20 documented REST endpoints and one asynchronous flow.
-- At least five design patterns used for justified reasons.
-- A layered or hexagonal modular monolith in Phase 1, followed by an event-driven or service-based evolution of Notifications.
-- Dockerfiles and a Docker Compose setup for the application, database, and mock billers.
-- A GitHub Actions pipeline that builds, lints, tests, reports coverage, builds images, and deploys locally.
-
-These are explicit technical and architecture constraints. They should be documented, but should not be counted as additional NFRs in place of the six expected quality requirements.
 
 ---
 
