@@ -863,14 +863,15 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 ### NFR-3 — Resilience
 **Original target:** A biller outage does not stop payments to other billers.
 
-**Refined requirement:** If one biller is unavailable, PayLink must continue to accept and process payment requests for other available billers; the unavailable biller's failure must not bring down or block the other biller integrations. Requests sent to the unavailable live biller follow the payment lifecycle in Section 2.5 and BR-9: the request remains in `SentToBiller` until the configured 10-second live-biller timeout; if no response is received, it moves to `Unknown`. The funds remain held while the outcome is uncertain. The system re-queries an `Unknown` payment after 1, 5, and 15 minutes (up to three attempts), then uses the internal settlement-file reconciliation step to confirm the outcome. A later confirmed success moves it to `Completed`; a confirmed refusal or settlement-file confirmation that the payment was not made moves it to `Failed`, after which the held funds are released.
+**Refined requirement:** When one biller becomes unavailable, PayLink must continue accepting and processing valid payment requests for other available billers. The unavailability of one biller must not cause payment requests directed to other available billers to fail or be rejected.
 
 **Verification:**
-- Simulate an outage of one mock biller and submit payment requests to that biller.
-- Verify that each unanswered live-biller request follows the specified timeout and lifecycle behavior: it becomes `Unknown` after 10 seconds, and its funds remain held.
-- Verify that the system performs up to three re-query attempts after 1, 5, and 15 minutes, then verifies that unresolved outcomes are checked against settlement data as an internal system step.
-- While the first biller is unavailable, submit payment requests to at least one other healthy mock biller.
-- Verify that requests to the healthy biller continue through the normal payment flow and are not blocked by the unavailable biller.
+- Simulate one biller's service being unavailable during testing.
+- Submit valid payment requests to another available biller.
+- Verify that the requests to the available biller are accepted and processed through the normal payment flow.
+- Verify that no request to the available biller fails solely because the other biller is unavailable.
+
+**Related functional requirements:** US-FR-11, US-FR-12, and US-FR-13 define the payment-state transitions, held-fund behavior, timeout, re-query schedule, and settlement-file reconciliation for uncertain biller responses.
 
 **Remaining implementation detail:** The brief does not define a separate recovery-time objective for restoring an unavailable biller. No additional recovery-time target is introduced here.
 
