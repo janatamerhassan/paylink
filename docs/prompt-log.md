@@ -318,7 +318,7 @@ The PDF does not explicitly require a separate External Biller user story. Keep 
 
 **Assistant action**
 
-Changed the final requirement's story identifier in `docs/requirements.md` from **US-FR-28** to **US-FR-26**, leaving its title, user story, acceptance criteria, and priority unchanged.
+Changed the final requirement's story identifier in `docs/requirements.md` from **US-28** to **US-26**, leaving its title, user story, acceptance criteria, and priority unchanged.
 
 ### 21. Check whether FR-26 is represented in the Admin diagram
 
