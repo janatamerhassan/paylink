@@ -1061,3 +1061,88 @@ The target is 100 successfully completed payments per second for 60 consecutive 
 
 The NFR measures completed business outcomes, making the performance target unambiguous and testable.
 
+
+
+---
+
+## Final requirements review — November 25, 2026
+
+The following entries record the user's final review decisions before exporting `docs/requirements.md`. Prompts are summarized where the full original wording was not retained.
+
+### 59. Clarify the customer-facing status of Unknown payments
+
+**User prompt (summary)**
+
+Clarify what the customer should see when a payment is internally in the Unknown state and is still pending or processing.
+
+**User decision and resulting requirement**
+
+- Keep Unknown as an internal payment state.
+- While the outcome is uncertain, display **Pending** or **Processing** to the customer.
+- Do not display the payment as Failed or Rejected until that outcome is confirmed.
+- Keep the held funds reserved until the outcome is confirmed.
+
+**Where recorded**
+
+Updated the customer-facing payment-status acceptance criterion and the Business Rules, Resolved Decisions Summary, and Decision Register in `docs/requirements.md`. This clarification supersedes the earlier wording that could have displayed Failed or Rejected while the outcome was still unknown.
+
+### 60. Include the failure reason in failure notifications
+
+**User prompt (summary)**
+
+Require the failure notification to include the reason for the failed payment.
+
+**User decision and resulting requirement**
+
+A failure notification must include the failure reason whenever that reason is available.
+
+**Where recorded**
+
+Added this condition to the notification acceptance criteria for FR-22 and the relevant business-rule summaries in `docs/requirements.md`.
+
+### 61. Make notification delivery independent of payment processing
+
+**User prompt (summary)**
+
+Add an explicit rule describing the effect of a notification delivery failure on the payment.
+
+**User decision and resulting requirement**
+
+A notification delivery failure:
+- Does not change the payment outcome.
+- Does not reverse a successful payment.
+- Does not prevent payment processing from completing.
+
+**Where recorded**
+
+Added the rule to the Business Rules, Resolved Decisions Summary, and Decision Register in `docs/requirements.md`.
+
+### 62. Flag settlement discrepancies for investigation
+
+**User prompt (summary)**
+
+Decide whether a mismatch between the biller's settlement data and PayLink's recorded payment state should be flagged for investigation rather than automatically changing the payment state.
+
+**User decision and resulting requirement**
+
+Flag the discrepancy in the reconciliation report for support investigation. Do not automatically change the recorded payment state.
+
+This applies when settlement data conflicts with an already recorded payment state. It is distinct from using settlement data to resolve a genuinely Unknown payment after the required re-query attempts.
+
+**Where recorded**
+
+Added a settlement-discrepancy acceptance scenario to FR-13 and documented the decision in the Business Rules, Resolved Decisions Summary, and Decision Register in `docs/requirements.md`.
+
+### 63. Replace the vague FR-19 velocity wording with the exact business rule
+
+**User prompt (summary)**
+
+Replace the vague phrase "too many payments" with the precise velocity rule stated in the assignment PDF.
+
+**User decision and resulting requirement**
+
+More than **five payments within 60 seconds from one account** triggers a **10-minute block**. Keep FR-19 at **Should** priority, as specified in the brief. The requirement describes payments, not an independently invented threshold for failed or rejected attempts.
+
+**Where recorded**
+
+Updated the FR-19 title, user story, and acceptance criteria in `docs/requirements.md`, while preserving its Should priority.
