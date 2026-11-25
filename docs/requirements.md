@@ -339,56 +339,56 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 **Acceptance criteria:**
 - **Scenario 1**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** A payment starts in Initiated.
+  - **Given** a new payment request has been accepted for processing
+  - **When** the system creates the payment record
+  - **Then** The payment starts in Initiated.
 - **Scenario 2**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Initiated transitions to FundsHeld when fraud checks pass and the wallet has sufficient funds.
+  - **Given** a payment is in Initiated
+  - **When** fraud checks pass and the wallet is confirmed to have sufficient available funds
+  - **Then** The payment transitions to FundsHeld.
 - **Scenario 3**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Initiated transitions to Rejected when fraud checks fail or funds are insufficient.
+  - **Given** a payment is in Initiated
+  - **When** fraud checks fail or the wallet is found to have insufficient available funds
+  - **Then** The payment transitions to Rejected.
 - **Scenario 4**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** FundsHeld transitions to SentToBiller when the payment request is sent to the biller.
+  - **Given** a payment is in FundsHeld
+  - **When** PayLink dispatches the payment request to the biller
+  - **Then** The payment transitions to SentToBiller.
 - **Scenario 5**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** SentToBiller transitions to Completed when the biller confirms the payment.
+  - **Given** a payment is in SentToBiller
+  - **When** the biller returns a successful payment confirmation
+  - **Then** The payment transitions to Completed.
 - **Scenario 6**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** SentToBiller transitions to Failed when the biller refuses the payment.
+  - **Given** a payment is in SentToBiller
+  - **When** the biller returns a response refusing or declining the payment
+  - **Then** The payment transitions to Failed.
 - **Scenario 7**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** SentToBiller transitions to Unknown when no response is received within the configured timeout.
+  - **Given** a payment is in SentToBiller
+  - **When** the configured response timeout expires without a response from the biller
+  - **Then** The payment transitions to Unknown.
 - **Scenario 8**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Unknown can transition to Completed or Failed only after the outcome is later confirmed.
+  - **Given** a payment is in Unknown
+  - **When** a later biller response, re-query, or settlement reconciliation confirms the payment outcome
+  - **Then** The payment transitions to Completed if the payment succeeded, or Failed if the payment failed.
 - **Scenario 9**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Failed transitions to Refunded when the held funds are released to the wallet.
+  - **Given** a payment is in Failed
+  - **When** PayLink releases the payment's held funds back to the wallet's available balance
+  - **Then** The payment transitions to Refunded.
 - **Scenario 10**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Completed, Rejected, and Refunded are final states.
+  - **Given** a payment is in Completed, Rejected, or Refunded
+  - **When** a subsequent event attempts to change its payment state
+  - **Then** The payment remains in its final state and does not transition to another state.
 - **Scenario 11**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Completed must not transition to Refunded.
+  - **Given** a payment is in Completed
+  - **When** a refund or held-fund release is requested for that payment
+  - **Then** The payment does not transition to Refunded, and the completed payment is not reversed.
 - **Scenario 12**
-  - **Given** a payment is in a defined lifecycle state
-  - **When** a lifecycle event occurs
-  - **Then** Unknown payments must not be refunded automatically while the biller's outcome is uncertain.
+  - **Given** a payment is in Unknown and its outcome has not been confirmed
+  - **When** an automatic refund or held-fund release is triggered
+  - **Then** The payment remains in Unknown and its held funds are not released.
 - **Scenario 13**
   - **Given** a payment is in the internal Unknown state
-  - **When** the customer views the payment status while the outcome is still uncertain
+  - **When** the customer requests or refreshes the payment status while the outcome is still uncertain
   - **Then** The customer sees a clear Pending or Processing status; the system does not display the payment as Failed or Rejected until that outcome is confirmed.
 
 ### US-12 — Hold and release funds according to payment outcome
