@@ -1,6 +1,24 @@
-# PayLink — Refined User Stories
+# PayLink — Software Requirements Specification
 
-This document expresses the refined functional requirements as user stories with acceptance criteria.
+This document defines PayLink's refined functional and non-functional requirements, acceptance criteria, business rules, and agreed project decisions. It is organized to distinguish active requirements from explanatory decisions and implementation details.
+
+## Contents
+
+- [Problem Summary](#problem-summary)
+- [Stakeholders](#stakeholders)
+- [Functional Requirements](#functional-requirements)
+  - [Accounts and Wallet](#accounts-and-wallet)
+  - [Biller Management and Payments](#biller-management-and-payments)
+  - [Agents, Limits, and Support](#agents-limits-and-support)
+  - [Notifications and Administration](#notifications-and-administration)
+  - [Business Rules and Scope Constraints](#business-rules-and-scope-constraints)
+- [Non-Functional Requirements](#non-functional-requirements)
+- [Resolved Decisions Summary](#resolved-decisions-summary)
+- [Open Decisions](#open-decisions)
+- [Technical and Delivery Constraints (Not NFRs)](#technical-and-delivery-constraints-not-nfrs)
+- [Decision Register and Rationale](#decision-register-and-rationale)
+
+## Problem Summary
 
 ## Problem Summary
 
@@ -21,8 +39,9 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 | Notification Providers (SMS, email, and push) | Deliver customer notifications | Reliable message delivery and clear delivery results | Notifications |
 
 
+## Functional Requirements
 
-## Accounts and Wallet
+### Accounts and Wallet
 
 ### US-FR-1 — Register and activate a customer account
 **Priority:** Must
@@ -193,7 +212,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system records or calculates the wallet movement
   - **Then** When a payment is Unknown, its held amount remains held until the outcome is confirmed.
 
-## Biller Management and Payments
+### Biller Management and Payments
 
 ### US-FR-6 — Manage billers and services
 **Priority:** Must
@@ -550,7 +569,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the system calculates the service fee
   - **Then** Fee calculations use exact decimal monetary values.
 
-## Agents, Limits, and Support
+### Agents, Limits, and Support
 
 ### US-FR-17 — Pay bills on behalf of customers and earn commission
 **Priority:** Should
@@ -677,7 +696,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
   - **When** the support employee blocks or unblocks an account
   - **Then** The account's block or unblock action is recorded in the audit log.
 
-## Notifications and Administration
+### Notifications and Administration
 
 ### US-FR-22 — Notify customers of payment outcomes
 **Priority:** Must
@@ -790,7 +809,9 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ---
 
-## Notes on scope and agreed refinements
+### Business Rules and Scope Constraints
+
+The active functional user stories are numbered US-FR-1 through US-FR-26. FR-27 is retained only as a historical reference to the removed completed-payment refund request; it is not an active requirement and its identifier must not be reused.
 
 - Failed payments automatically release their held funds and transition to Refunded. This is the release of reserved funds, not a refund of a completed payment.
 - Unknown payments keep their funds held until the outcome is confirmed.
@@ -803,7 +824,7 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ---
 
-## Non-functional requirements
+## Non-Functional Requirements
 
 The six NFRs below are taken from Section 3.3 of the assignment brief. The brief requires at least six measurable NFRs and expects tests or reports to demonstrate their targets. The refined wording makes the verification method clearer without inventing additional numeric targets.
 
@@ -886,7 +907,7 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 
 **Implementation notes:** JaCoCo is the selected coverage tool because it is suitable for Java and Maven projects and integrates with JUnit 5 and Spring Boot. It can be configured in the Maven `pom.xml` and used by the CI pipeline to generate the required report. The exact package/module scope counted as domain logic and any exclusions must be identified in the project configuration. Whether the CI build is configured to fail automatically when coverage falls below 70% is a pipeline-enforcement choice; the required coverage target and report remain 70% minimum.
 
-## Resolved requirement clarifications
+## Resolved Decisions Summary
 
 1. **Audit log scope — FR-25 and NFR-5:** Resolved. Audit records cover 100% of money movements and administrative actions, with actor, timestamp, and reason or related operation reference.
 
@@ -901,15 +922,15 @@ The six NFRs below are taken from Section 3.3 of the assignment brief. The brief
 6. **Duplicate and concurrent correctness — NFR-1 and FR-10:** Resolved. A retry of the same logical payment reuses its original idempotency key. A new payment uses a new key, even if its details match an earlier payment. Matching details with different keys are not automatically treated as duplicates; semantic duplicate detection is outside the current scope.
 
 
-## Remaining implementation decisions
+## Open Decisions
 
-The following are implementation details to settle during project setup. They do not represent unresolved contradictions in the requirements:
+The following implementation details still require a team decision during project setup. They do not change the defined business requirements or represent unresolved contradictions:
 
 1. **NFR-6 domain-logic coverage scope:** Identify the packages/modules that count as domain logic and configure any exclusions explicitly in JaCoCo. The required target is at least 70% line coverage, reported by the CI pipeline.
 2. **NFR-6 CI enforcement:** Decide whether the CI pipeline should fail the build automatically when JaCoCo reports less than 70% line coverage. The coverage target itself is already defined.
 3. **NFR-3 recovery-time objective:** The payment behavior during an outage is defined by the payment lifecycle and timeout/re-query rules above. The brief does not specify a separate recovery-time objective for restoring a biller; none is assumed.
 
-## Related requirements that are not NFRs
+## Technical and Delivery Constraints (Not NFRs)
 
 The following items appear in the brief but belong under technical, architectural, or delivery requirements rather than the six NFRs in Section 3.3:
 
@@ -924,9 +945,9 @@ These are explicit technical and architecture constraints. They should be docume
 
 ---
 
-## Questions, ambiguities, and decisions
+## Decision Register and Rationale
 
-This section documents the main questions raised during AI-assisted requirements analysis, the ambiguities or conflicts identified in the assignment brief, and the decisions made by the team. The decisions below explain how the refined requirements interpret the brief; they do not replace the original brief. Where a decision is a project-scope choice rather than an explicit instruction in the brief, that is stated.
+This register preserves the reasoning behind the team's resolved requirement decisions. The questions are recorded to explain why a clarification was needed; they are not open questions. Items that still require a decision are listed separately in the Open Decisions section. These refinements do not replace the assignment brief, and project-scope choices are identified as such.
 
 | Question or ambiguity identified | Decision made |
 |---|---|
