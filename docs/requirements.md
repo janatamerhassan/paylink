@@ -11,7 +11,7 @@ This document defines PayLink's refined functional and non-functional requiremen
   - [Biller Management and Payments](#biller-management-and-payments)
   - [Agents, Limits, and Support](#agents-limits-and-support)
   - [Notifications and Administration](#notifications-and-administration)
-  - [Business Rules and Scope Constraints](#business-rules-and-scope-constraints)
+  - [Business Rules](#business-rules)
 - [Non-Functional Requirements](#non-functional-requirements)
 - [Open Decisions](#open-decisions)
 
@@ -808,74 +808,45 @@ PayLink is a digital bill-payment and digital-wallet platform designed to simpli
 
 ---
 
-### Business Rules and Scope Constraints
+### Business Rules
 
-The following rules consolidate the fixed business rules and required outcomes in the assignment brief (Sections 2.5–2.7), together with explicitly agreed project refinements. Values identified as configurable must be stored as configuration rather than hard-coded.
-
-#### Payment lifecycle and wallet handling
-
-- Every payment must be in exactly one state and may follow only the transitions defined in the payment lifecycle:
-  - Initiated → FundsHeld when fraud checks pass and the wallet has sufficient available funds.
-  - Initiated → Rejected when fraud checks fail or available funds are insufficient.
-  - FundsHeld → SentToBiller when the payment request is sent to the biller.
-  - SentToBiller → Completed when the biller confirms the payment.
-  - SentToBiller → Failed when the biller refuses the payment.
-  - SentToBiller → Unknown when no response is received within the biller timeout.
-  - Unknown → Completed when a later callback, retry, or settlement result confirms payment.
-  - Unknown → Failed when the biller later refuses the payment or reconciliation confirms that the payment was not made.
-  - Failed → Refunded when the held funds are released back to the wallet.
-- Completed, Rejected, and Refunded are final states; no further payment-state transitions are allowed from them.
-- Funds must be held before the payment request is sent to the biller.
-- A failed payment releases its held funds to the wallet. This is the release of reserved funds, not a refund of a completed payment.
-- An Unknown payment must not be refunded automatically. Its funds remain held until the system confirms that the biller did not receive the payment.
-- While a payment is internally Unknown and its outcome is uncertain, the customer-facing status is Pending or Processing, not Failed or Rejected. Failed or Rejected is displayed only when that outcome is confirmed.
-- A repeated payment request with the same idempotency key must return the original result and must not create another payment or wallet charge.
-- Every wallet balance movement must create a ledger entry. Wallet balances are derived from ledger entries and must not be overwritten directly.
-- Concurrent payments must not cause a wallet's available balance to become negative. If the balance can cover only one of two simultaneous payments, one succeeds and the other is rejected.
-
-#### Limits, fees, and commissions
-
-| Rule | Required value or behavior |
-|---|---|
-| Daily payment limit — Basic account | 5,000 EGP |
-| Daily payment limit — Verified account | 30,000 EGP |
-| Minimum single payment | 5 EGP |
-| Maximum single payment | 10,000 EGP |
-| Electricity and water service fee | Fixed 2.50 EGP |
-| Mobile top-up service fee | 1.5% of the top-up amount, with a minimum fee of 1 EGP |
-| Internet service fee | 2 EGP for amounts up to and including 200 EGP; 4 EGP for amounts above 200 EGP |
-| Promotion | The fee is 0 for one selected biller during a configurable promotion period with configurable start and end dates |
-| Agent commission | 40% of the service fee, credited to the agent's wallet when the payment completes |
-| Velocity rule | More than five payments within 60 seconds from one account triggers a 10-minute block; this rule retains its Should priority |
-
-- The fee, limit, promotion, commission, and velocity-rule values must be configurable rather than hard-coded.
-- Agent commission is credited only after the associated payment completes. It is recorded as a ledger movement in the agent's wallet.
-
-#### Biller communication and payment recovery
-
-- A live biller request has a timeout of 10 seconds. If no response is received within that time, the payment becomes Unknown.
-- An Unknown payment is re-queried up to three times, after 1, 5, and 15 minutes. After these retries, it waits for reconciliation.
-- PayLink must support the required integrations with ElectroCo, AquaCo, and TopUpNet, each using its documented protocol and response behavior. NetCo's daily batch integration is optional.
-- TopUpNet may initially respond with "accepted" and later send the final success or failure result through an asynchronous callback.
-- Duplicate TopUpNet callbacks must be ignored and logged; processing the same callback more than once must not complete or charge a payment more than once.
-- If settlement data conflicts with PayLink's recorded payment state, the discrepancy must be flagged in the reconciliation report for support review. Reconciliation must not automatically overwrite the recorded payment state.
-- Adding a new biller must require only a new integration and configuration; existing business modules must remain unchanged.
-
-#### Notifications and monetary precision
-
-- Completed and failed payments generate customer notifications through the supported channels.
-- A failure notification includes a clear failure reason whenever one is available.
-- Notification delivery failure must not change the payment outcome, reverse a successful payment, or prevent payment processing from completing.
-- A failed SMS or email delivery is retried three times. If delivery still fails after the third retry, the notification is marked undelivered.
-- All monetary values and calculations must use exact decimal types; floating-point types must never be used for money.
-
-#### Agreed project scope refinements
-
-- The distinction between Basic and Verified accounts is limited to the daily payment limit; no additional transaction restrictions are introduced based only on account level.
-- Customer-facing transaction types are Wallet top-up, Bill payment, and Refund. Agent commission is recorded as a ledger movement but does not need to be presented as a separate customer-facing transaction type.
-- The agent cash top-up authorization and transfer flow is an explicit project refinement; the assignment brief names agent cash top-ups but does not fully detail that workflow.
-- FR-27, the completed-payment refund request, was removed. Completed payments remain final and cannot be refunded.
-- The ledger fields in the requirements describe the agreed information needed to record movements and derive balances; they are not presented as a verbatim list of mandatory fields from the assignment brief.
+- **BR-1:** Every payment must be in exactly one state and may follow only the permitted payment lifecycle transitions.
+- **BR-2:** A payment moves from Initiated to FundsHeld when fraud checks pass and the wallet has sufficient available funds.
+- **BR-3:** A payment moves from Initiated to Rejected when fraud checks fail or the wallet has insufficient available funds.
+- **BR-4:** A payment moves from FundsHeld to SentToBiller when the payment request is sent to the biller.
+- **BR-5:** A payment moves from SentToBiller to Completed when the biller confirms the payment, to Failed when the biller refuses it, or to Unknown when no response is received within the timeout.
+- **BR-6:** An Unknown payment moves to Completed when a later callback, retry, or settlement result confirms payment; it moves to Failed when the biller refuses it or reconciliation confirms that it was not made.
+- **BR-7:** Completed, Rejected, and Refunded are final payment states. Completed payments cannot be refunded.
+- **BR-8:** Funds must be held before a payment request is sent to the biller.
+- **BR-9:** A failed payment releases its held funds to the wallet and transitions to Refunded.
+- **BR-10:** Funds for an Unknown payment remain held until the system confirms that the biller did not receive the payment. Unknown payments must not be refunded automatically.
+- **BR-11:** While a payment's outcome is uncertain, its customer-facing status must be Pending or Processing, not Failed or Rejected.
+- **BR-12:** A repeated payment request with the same idempotency key must return the original result and must not create another payment or wallet charge.
+- **BR-13:** Every wallet balance movement must create a ledger entry. Wallet balances must be derived from ledger entries and must not be overwritten directly.
+- **BR-14:** Concurrent payments must not cause a wallet's available balance to become negative. If the balance can cover only one of two simultaneous payments, one payment succeeds and the other is rejected.
+- **BR-15:** The daily payment limit is 5,000 EGP for Basic accounts.
+- **BR-16:** The daily payment limit is 30,000 EGP for Verified accounts. The distinction between Basic and Verified accounts is limited to the daily payment limit.
+- **BR-17:** A single payment must be at least 5 EGP and no more than 10,000 EGP.
+- **BR-18:** The service fee for electricity and water payments is fixed at 2.50 EGP.
+- **BR-19:** The service fee for mobile top-ups is 1.5% of the top-up amount, with a minimum fee of 1 EGP.
+- **BR-20:** The service fee for internet payments is 2 EGP for amounts up to and including 200 EGP, and 4 EGP for amounts above 200 EGP.
+- **BR-21:** During a promotion period, the service fee is 0 for one selected biller. The promotion's start and end dates must be configurable.
+- **BR-22:** An agent earns 40% of the service fee for an agent-assisted payment. The commission is credited to the agent's wallet only when the payment completes and is recorded as a ledger movement.
+- **BR-23:** More than five payments within 60 seconds from one account triggers a 10-minute block. This rule retains its Should priority.
+- **BR-24:** Fee, limit, promotion, commission, and velocity-rule values must be configurable rather than hard-coded.
+- **BR-25:** A live biller request has a timeout of 10 seconds. If no response is received within that time, the payment becomes Unknown.
+- **BR-26:** An Unknown payment is re-queried up to three times, after 1, 5, and 15 minutes. After these retries, it waits for reconciliation.
+- **BR-27:** PayLink must support ElectroCo, AquaCo, and TopUpNet integrations using their documented protocols and response behavior. NetCo's daily batch integration is optional.
+- **BR-28:** TopUpNet may initially respond with "accepted" and later send the final success or failure result through an asynchronous callback.
+- **BR-29:** Duplicate TopUpNet callbacks must be ignored and logged. A callback must not complete or charge the same payment more than once.
+- **BR-30:** A discrepancy between settlement data and PayLink's recorded payment state must be flagged for support review. Reconciliation must not automatically overwrite the recorded payment state.
+- **BR-31:** Adding a new biller must require only a new integration and configuration; existing business modules must remain unchanged.
+- **BR-32:** Completed and failed payments must generate customer notifications through the supported channels.
+- **BR-33:** A failure notification must include a clear failure reason whenever one is available.
+- **BR-34:** Notification delivery failure must not change the payment outcome, reverse a successful payment, or prevent payment processing from completing.
+- **BR-35:** A failed SMS or email notification must be retried three times. If delivery still fails after the third retry, it is marked undelivered.
+- **BR-36:** All monetary values and calculations must use exact decimal types. Floating-point types must not be used for money.
+- **BR-37:** Customer-facing transaction types are Wallet top-up, Bill payment, and Refund. Agent commission is recorded as a ledger movement, not as a separate customer-facing transaction type.
 
 
 ---
