@@ -10,11 +10,7 @@ services:
     volumes:
       - sqlserver_data:/var/opt/mssql
     healthcheck:
-      test:
-        - CMD
-        - /bin/bash
-        - -c
-        - "echo > /dev/tcp/127.0.0.1/1433"
+      test: ["CMD", "/bin/bash", "-c", "echo > /dev/tcp/127.0.0.1/1433"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -25,26 +21,31 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     platform: linux/amd64
     entrypoint: ["/bin/bash", "-c"]
-    command: |
-      set -e
-      SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
-      for attempt in {1..60}; do
-        if "$$SQLCMD" -C -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; then
-          "$$SQLCMD" -b -C -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -Q "IF DB_ID(N'PayLinkDB') IS NULL CREATE DATABASE [PayLinkDB];"
-          echo "PayLinkDB is ready."
-          exit 0
-        fi
-        echo "Waiting for SQL Server (attempt $$attempt/60)..."
-        sleep 5
-      done
-      echo "SQL Server did not become ready in time."
-      exit 1
+    command:
+      - "set -e; SQLCMD=/opt/mssql-tools18/bin/sqlcmd; for attempt in {1..60}; do if \"$$SQLCMD\" -C -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" >/dev/null 2>&1; then \"$$SQLCMD\" -b -C -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"IF DB_ID(N'PayLinkDB') IS NULL CREATE DATABASE [PayLinkDB];\"; echo 'PayLinkDB is ready.'; exit 0; fi; echo \"Waiting for SQL Server (attempt $$attempt/60)...\"; sleep 5; done; echo 'SQL Server did not become ready in time.'; exit 1"
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     depends_on:
       sqlserver:
         condition: service_healthy
     restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-paylink}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-paylink_dev_password}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   app:
     build:
@@ -53,12 +54,19 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=PayLinkDB;encrypt=true;trustServerCertificate=true
+      DB_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=PayLinkDB;encrypt=true;trustServerCertificate=true"
       DB_USERNAME: sa
       DB_PASSWORD: ${MSSQL_SA_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-paylink}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-paylink_dev_password}
     depends_on:
       db-init:
         condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   sqlserver_data:
+  rabbitmq_data:
