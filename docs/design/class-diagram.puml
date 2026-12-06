@@ -129,6 +129,47 @@ package "Billers and Services" {
 }
 
 ' =========================
+' Reconciliation
+' =========================
+
+package "Reconciliation" {
+    class ReconciliationRun {
+        runId
+        startedAt
+        completedAt
+        status
+    }
+
+    class SettlementFile {
+        fileId
+        fileReference
+        receivedAt
+        processingStatus
+    }
+
+    class SettlementRecord {
+        recordId
+        billerReference
+        amount : Decimal
+        settlementStatus
+    }
+
+    class ReconciliationReport {
+        reportId
+        generatedAt
+    }
+
+    class ReconciliationDiscrepancy {
+        discrepancyId
+        discrepancyType
+        description
+        payLinkStatus
+        settlementStatus
+        createdAt
+    }
+}
+
+' =========================
 ' Promotions
 ' =========================
 
@@ -188,6 +229,15 @@ Transaction "1" -right- "1..*" LedgerEntry : produces
 Biller "1" -down- "1..*" Service : provides
 Service "1" -down- "0..*" Payment : used for
 Biller "1" -right- "0..*" Payment : receives
+
+' Reconciliation associations
+Biller "1" -down- "0..*" SettlementFile : provides
+ReconciliationRun "1" -down- "1..*" SettlementFile : processes
+SettlementFile "1" -down- "1..*" SettlementRecord : contains
+ReconciliationRun "1" -right- "1" ReconciliationReport : generates
+ReconciliationReport "1" -down- "0..*" ReconciliationDiscrepancy : contains
+Payment "0..1" -right- "0..*" ReconciliationDiscrepancy : may be referenced by
+SettlementRecord "0..1" -right- "0..*" ReconciliationDiscrepancy : may be referenced by
 
 Biller "1" -down- "0..*" Promotion : has
 
