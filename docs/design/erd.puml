@@ -214,6 +214,70 @@ entity "BILLER_CALLBACK" as Callback {
 }
 
 ' ==========================================
+' RECONCILIATION
+' ==========================================
+
+entity "SETTLEMENT_FILE" as SettlementFile {
+    * file_id : BIGINT <<PK>>
+    --
+    biller_id : BIGINT <<FK>>
+    reconciliation_run_id : BIGINT <<FK>>
+    file_reference : VARCHAR
+    received_at : TIMESTAMP
+    processing_status : VARCHAR
+}
+
+entity "SETTLEMENT_RECORD" as SettlementRecord {
+    * record_id : BIGINT <<PK>>
+    --
+    file_id : BIGINT <<FK>>
+    biller_reference : VARCHAR
+    amount : DECIMAL
+    settlement_status : VARCHAR
+}
+
+entity "RECONCILIATION_RUN" as ReconciliationRun {
+    * run_id : BIGINT <<PK>>
+    --
+    started_at : TIMESTAMP
+    completed_at : TIMESTAMP
+    status : VARCHAR
+}
+
+entity "RECONCILIATION_REPORT" as ReconciliationReport {
+    * report_id : BIGINT <<PK>>
+    --
+    run_id : BIGINT <<FK, UNIQUE>>
+    generated_at : TIMESTAMP
+}
+
+entity "RECONCILIATION_DISCREPANCY" as ReconciliationDiscrepancy {
+    * discrepancy_id : BIGINT <<PK>>
+    --
+    report_id : BIGINT <<FK>>
+    payment_transaction_id : BIGINT <<FK, NULL>>
+    settlement_record_id : BIGINT <<FK, NULL>>
+    discrepancy_type : VARCHAR
+    description : TEXT
+    paylink_status : VARCHAR <<NULL>>
+    settlement_status : VARCHAR <<NULL>>
+    created_at : TIMESTAMP
+}
+
+note right of ReconciliationDiscrepancy
+  A discrepancy may reference:
+  - a PayLink payment and a settlement record
+    when both records exist but differ;
+  - only a settlement record when no matching
+    PayLink payment exists;
+  - only a PayLink payment when no matching
+    settlement record exists.
+
+  The two reference columns are nullable
+  to represent these unmatched cases.
+end note
+
+' ==========================================
 ' FEE CONFIGURATION
 ' ==========================================
 
@@ -327,6 +391,15 @@ Biller ||--o{ Payment : receives
 Payment ||--o{ PaymentHistory : has
 Payment ||--o{ Callback : receives
 Payment ||--o| Refund : may_be_refunded_by
+
+' Reconciliation relationships
+Biller ||--o{ SettlementFile : provides
+ReconciliationRun ||--o{ SettlementFile : processes
+SettlementFile ||--o{ SettlementRecord : contains
+ReconciliationRun ||--|| ReconciliationReport : generates
+ReconciliationReport ||--o{ ReconciliationDiscrepancy : contains
+Payment |o--o{ ReconciliationDiscrepancy : may_be_referenced_by
+SettlementRecord |o--o{ ReconciliationDiscrepancy : may_be_referenced_by
 
 ' Wallet top-up
 Wallet ||--o{ TopUp : receives
