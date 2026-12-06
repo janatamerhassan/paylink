@@ -10,7 +10,7 @@ This document expresses the refined functional requirements as user stories with
 | Agent | Performs payments at a shop terminal | Commission, easy top-ups | Accounts and Wallet, Payment Processing, Fees and Commissions |
 | Biller (ElectroCo, AquaCo, TopUpNet, NetCo [optional]) | Receives payments | Correct, timely, non-duplicate payments | Biller Integration, Payment Processing |
 | Admin | Runs the catalog and rules | Edit billers, fees, and limits safely | Biller Catalog, Fees and Commissions, Fraud Checks (extra) |
-| Support Employee | Resolves problems | Search payments, block accounts | Payment Processing, Fraud Checks (extra) |
+| Support Employee | Reviews payment issues and reconciliation discrepancies | Search payments, review flagged reconciliation differences, block accounts | Payment Processing, Reconciliation (extra), Fraud Checks (extra) |
 | Regulator and auditor | Provides oversight | Full audit trail of money movement | Accounts and Wallet, Payment Processing |
 | PayLink Management | Oversees the business and its operations | Reliable service, revenue visibility, operational reports | Payment Processing, Fees and Commissions, Reconciliation (extra) |
 | Payment Provider | Processes simulated card top-ups | Accurate, secure top-up requests and results | Accounts and Wallet |
@@ -446,6 +446,8 @@ This document expresses the refined functional requirements as user stories with
   - **Given** a payment remains Unknown after the three re-query attempts
   - **When** the payment outcome has not been confirmed
   - **Then** The system keeps the held funds reserved and does not automatically release them.
+- **Clarification**
+  - The settlement-file check in Scenarios 5–8 handles the outcome of an unresolved Unknown payment. It does not limit the separate nightly reconciliation in US-FR-27, which compares settlement data with PayLink payment records in the Unknown, Completed, and Failed states.
 
 ### US-FR-14 — Process asynchronous biller callbacks
 **Priority:** Must
@@ -784,12 +786,62 @@ This document expresses the refined functional requirements as user stories with
   - **When** the system generates or displays the daily summary
   - **Then** The system provides daily failure totals grouped by biller.
 
+
+### US-FR-27 — Generate nightly reconciliation report
+**Priority:** Could
+
+**Module(s):** Reconciliation (extra), Biller Integration, Payment Processing
+
+**User story:** As the system, I want to compare biller settlement data with PayLink payment records during the nightly reconciliation so that differences between the two sets of records are identified.
+
+**Acceptance criteria:**
+- **Scenario 1**
+  - **Given** the nightly reconciliation is due and the relevant biller settlement file has been received
+  - **When** PayLink performs reconciliation
+  - **Then** PayLink compares settlement records with its corresponding payment records, including payments in the Unknown, Completed, and Failed states.
+- **Scenario 2**
+  - **Given** a payment appears in the settlement file but no corresponding PayLink payment record exists
+  - **When** PayLink performs reconciliation
+  - **Then** PayLink flags the unmatched settlement record as a discrepancy in the reconciliation report.
+- **Scenario 3**
+  - **Given** a PayLink payment record has no corresponding record in the settlement file
+  - **When** PayLink performs reconciliation
+  - **Then** PayLink flags the unmatched PayLink payment as a discrepancy in the reconciliation report.
+- **Scenario 4**
+  - **Given** the settlement file reports a payment as successful while PayLink records that payment as Failed
+  - **When** PayLink performs reconciliation
+  - **Then** PayLink flags the difference in the reconciliation report for Support Employee review.
+- **Scenario 5**
+  - **Given** the nightly reconciliation has compared the available settlement and PayLink payment records
+  - **When** the reconciliation run is completed
+  - **Then** PayLink generates the reconciliation report containing the discrepancies it has flagged.
+
+### US-FR-28 — Review reconciliation discrepancies
+**Priority:** Could
+
+**Module(s):** Reconciliation (extra)
+
+**User story:** As a Support Employee, I want to review discrepancies flagged in the nightly reconciliation report so that I can examine differences between biller settlement records and PayLink payment records.
+
+**Acceptance criteria:**
+- **Scenario 1**
+  - **Given** PayLink has generated a nightly reconciliation report containing flagged discrepancies
+  - **When** a Support Employee accesses the report
+  - **Then** the Support Employee can review the flagged discrepancies.
+- **Scenario 2**
+  - **Given** a Support Employee is reviewing a flagged discrepancy
+  - **When** the Support Employee examines the report
+  - **Then** the Support Employee's responsibility is limited to reviewing the discrepancy; the Support Employee does not change payment statuses, edit reconciliation results, resolve discrepancies, or generate the report.
+
 ---
 
 ## Notes on scope and agreed refinements
 
 - Failed payments automatically release their held funds and transition to Refunded. This is the release of reserved funds, not a refund of a completed payment.
 - Unknown payments keep their funds held until the outcome is confirmed.
+- Reconciliation runs nightly against the biller settlement data received by PayLink and compares settlement records with PayLink payments in the Unknown, Completed, and Failed states.
+- Reconciliation flags settlement records without a matching PayLink payment, PayLink payments without a matching settlement record, and the Hard Case 7 difference where the settlement file reports success but PayLink records Failed.
+- PayLink generates the reconciliation report. Support Employees review flagged discrepancies only; they do not change payment statuses or reconciliation results, resolve discrepancies, or generate the report.
 - Customer-facing transaction types are Wallet top-up, Bill payment, and Refund. Agent commission is recorded as a ledger movement but does not need to be presented as a separate customer-facing transaction type.
 - Customer-facing payment statuses show Rejected or Failed as applicable; Unknown remains an internal payment state.
 - NetCo is optional and is not part of the minimum required biller integrations.
@@ -938,7 +990,7 @@ This section documents the main questions raised during AI-assisted requirements
 | **10. Should the Notification Provider be a separate external actor?** Notifications are delivered through external channels/providers, but the PDF describes the customer receiving SMS and push messages. | Notification Provider is not modeled as a separate use-case actor. The customer is the recipient, and system-oriented user stories describe notification sending and retry behavior. |
 | **11. Should notification retries apply to every channel?** The brief explicitly gives a retry rule for SMS or email but also requires push notifications. | Failed SMS and email notifications are retried up to three times and then marked undelivered. Push notifications are sent for completed and failed payments; no push retry policy is added because the brief does not specify one. |
 | **12. Is NetCo mandatory?** The biller list includes NetCo, while FR-15 says at least three billers and calls NetCo batch optional. | ElectroCo, AquaCo, and TopUpNet are the three required integrations. NetCo is optional and is not included in the minimum required billers. |
-| **13. Is Reconciliation a separate module in the current design?** The PDF labels Reconciliation as an extra module, describes settlement-file comparison, and also mentions evolving Reconciliation in the Phase 2 architecture work. | For the current refined requirements and design, reconciliation is treated as an internal settlement-file processing responsibility rather than a separate business module. It is not removed as a required behavior: settlement data must still be used to resolve Unknown payments and identify differences. **This is a team scope/design choice; the Phase 2 deliverable in the PDF explicitly mentions Reconciliation in its architecture-evolution work and should be checked when finalizing the Phase 2 plan.** |
+| **13. Should Reconciliation remain only an internal settlement-file processing responsibility, or be treated as a separate module for Phase 2?** The PDF labels Reconciliation as an extra module and requires it to evolve to an event-driven or service-based style in Phase 2. | Reconciliation is treated as a named **Reconciliation (extra)** module in the Phase 2 requirements. It performs the nightly comparison of biller settlement data with PayLink payment records and produces a report of flagged discrepancies. The Support Employee reviews the report only. The Phase 2 architecture must evolve Reconciliation to an event-driven or service-based style, with the architectural choice documented in an ADR. |
 | **14. Should every transaction retry create a new payment?** The brief requires idempotency but does not explain how keys are reused. | A retry of the same logical payment reuses the same idempotency key and returns the original result without creating another payment or wallet movement. A genuinely new payment uses a new key. Matching details with different keys are not automatically treated as duplicates. |
 | **15. Does every transaction need a ledger entry, even if it never changes a wallet balance?** | Every actual wallet balance movement must have a ledger entry. A request rejected before any wallet balance changes does not need a ledger entry. Wallet balances are derived from ledger entries; they are not directly overwritten. |
 | **16. Is the ledger the same as the audit log?** Both relate to financial operations, but their purposes differ. | They are separate records with separate responsibilities. The ledger records financial movements and supports balance calculation. The audit log records who or what performed an action, when, and why, including administrative actions that do not move money. Related records use an operation/reference identifier where applicable. |
@@ -955,6 +1007,6 @@ This section documents the main questions raised during AI-assisted requirements
 | **27. What exactly must change when a new biller is added?** The brief's modifiability target says adding a biller should touch only Biller Integration and configuration. | Biller and service metadata is managed as data/configuration through the existing catalog functionality. A new adapter may be added inside Biller Integration when a new protocol/API is needed. Existing business modules and existing adapters remain unchanged. |
 | **28. Are all money movements and administrative actions required to be audited?** The NFR describes money movements, while FR-25 also names administrative actions. | Both are covered. Every money movement and every administrative action must have an audit record. Ledger entries remain the source for balances; audit records provide traceability. |
 | **29. Should the user stories be written only for human actors?** Some requirements describe internal system behavior rather than an action initiated by a customer or employee. | User stories that describe automatic behavior use the actor name **the system**. Human-facing capabilities use the corresponding actor names: **customer**, **agent**, **admin**, and **support employee**. External billers remain use-case actors where relevant, but do not receive separate user stories. |
-| **30. Which module names should be used across the stakeholder table and user stories?** The project document and the refined requirements need consistent terminology. | Use the module names from Section 3.1 of the PDF consistently: Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, Fraud Checks (extra), and Reconciliation (extra). The current project-scope decision about treating reconciliation internally is recorded above; it does not change the PDF's official module name. |
+| **30. Which module names should be used across the stakeholder table and user stories?** The project document and the refined requirements need consistent terminology. | Use the module names from Section 3.1 of the PDF consistently: Accounts and Wallet, Biller Catalog, Payment Processing, Biller Integration, Fees and Commissions, Notifications, Fraud Checks (extra), and Reconciliation (extra). Reconciliation is included as a named module in the Phase 2 requirements and architecture evolution. |
 
 The decisions in this table reflect the team's agreed refinements as of this version of the requirements document. Any later change to a decision must also be reflected in the affected user stories, acceptance criteria, diagrams, and prompt log so that the project artifacts remain consistent.
