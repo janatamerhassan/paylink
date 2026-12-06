@@ -7,18 +7,31 @@ rectangle "PayLink System" {
     usecase "Log In" as UC1
     usecase "Search Payment by Reference" as UC2
     usecase "View Full Payment History" as UC3
-    usecase "Block Customer Account" as UC4
-    usecase "Unblock Customer Account" as UC5
-    usecase "Record Audit Logs" as UC6
+    usecase "Review Reconciliation Report" as UC4
+    usecase "Review Flagged Discrepancies" as UC5
+    usecase "Block Customer Account" as UC6
+    usecase "Unblock Customer Account" as UC7
+    usecase "Record Audit Logs" as UC8
 }
 
 SupportEmployee -- UC1
 SupportEmployee -- UC2
 SupportEmployee -- UC4
-SupportEmployee -- UC5
+SupportEmployee -- UC6
+SupportEmployee -- UC7
 
 UC2 ..> UC3 : <<include>>
-UC4 ..> UC6 : <<include>>
-UC5 ..> UC6 : <<include>>
+UC4 ..> UC5 : <<include>>
+UC6 ..> UC8 : <<include>>
+UC7 ..> UC8 : <<include>>
+
+note right of UC5
+    Support Employees review
+    flagged differences only.
+    They do not change payment
+    statuses, edit reconciliation
+    results, resolve discrepancies,
+    or generate reports.
+end note
 
 @enduml
